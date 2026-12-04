@@ -11,6 +11,8 @@ let globalRmaCache = {
   sourceCounts: {
     USA: 0,
     EMEA: 0,
+    HK: 0,
+    APAC: 0,
     total: 0,
   },
   syncedAt: null,

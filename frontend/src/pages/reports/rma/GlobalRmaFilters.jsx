@@ -113,7 +113,7 @@ export default function GlobalRmaFilters({
           </h2>
 
           <p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">
-            USA and EMEA Google Sheet records are merged into one report.
+            USA, EMEA, HK and APAC Google Sheet records are merged into one report.
             Region remains available as a report filter.
           </p>
         </div>

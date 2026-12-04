@@ -1,0 +1,35 @@
+﻿{
+    "patch":  "HK_APAC_NO_REGION_WITH_ROLLBACK_V1",
+    "createdAt":  "2026-12-04T14:59:12.4824270+05:00",
+    "status":  "success",
+    "backupName":  "20261204-145912-78130cd1",
+    "completedAt":  "2026-12-04T14:59:26.9637043+05:00",
+    "rolledBackAt":  null,
+    "failure":  null,
+    "files":  [
+                  {
+                      "path":  "backend/src/services/globalRmaSheetService.js",
+                      "beforeSha256":  "6E7E711E0F0EF61A25C252141C96E7441CC558ADC081D6C69D4F24F3CAAEA483",
+                      "afterSha256":  "D166CE08272937870247BFCD408C15D6AD5D0E3EB61CE3E96ECCFC40FDA80CCB",
+                      "modified":  true
+                  },
+                  {
+                      "path":  "backend/src/controllers/globalRmaController.js",
+                      "beforeSha256":  "60302A24002CE314DA6187FCE1844A7B14070FDBD51EC4E98893E4A19F069E39",
+                      "afterSha256":  "4DF7C02C7085D172C10077EF39284ABE98BB805974B1A4CEA858EC4119C70DC2",
+                      "modified":  true
+                  },
+                  {
+                      "path":  "frontend/src/pages/reports/rma/GlobalRmaPage.jsx",
+                      "beforeSha256":  "F29E654F91089847329FDBFCB7C9E51E6791040009949A9460995BCEC06080E0",
+                      "afterSha256":  "6D8903FE6861E4F6AF3ADC91A7C4E6F62D822267E9EBF8EBCE7D5B174C1E7C41",
+                      "modified":  true
+                  },
+                  {
+                      "path":  "frontend/src/pages/reports/rma/GlobalRmaFilters.jsx",
+                      "beforeSha256":  "901B52F67A7B7DC5C260261B5184CA4101E8C3FFCA7167A9D75E5B28C9FA7812",
+                      "afterSha256":  "0BDE5CE144AD35B5C7537D709ACA4752B850B435BAE3BB4D1D4A897BEC575C8C",
+                      "modified":  true
+                  }
+              ]
+}

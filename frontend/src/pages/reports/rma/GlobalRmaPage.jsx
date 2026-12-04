@@ -75,6 +75,7 @@ const tableColumns = [
     key: "rmaNumber",
     label: "RMA Number",
   },
+  { key: "ticketNumber", label: "Ticket (HK)" },
   {
     key: "entryDate",
     label: "Date",
@@ -723,6 +724,8 @@ export default function GlobalRmaPage() {
           value:
             analytics.totalEmea || 0,
         },
+        { name: "HK", value: analytics.totalHk || 0 },
+        { name: "APAC", value: analytics.totalApac || 0 },
       ];
 
       const rowsToUse =
@@ -732,7 +735,7 @@ export default function GlobalRmaPage() {
 
       return rowsToUse.filter(
         (item) =>
-          ["USA", "EMEA"].includes(
+          ["USA", "EMEA", "HK", "APAC"].includes(
             String(item?.name || "")
               .toUpperCase(),
           ),
@@ -742,6 +745,8 @@ export default function GlobalRmaPage() {
       analytics.byRegion,
       analytics.totalUsa,
       analytics.totalEmea,
+      analytics.totalHk,
+      analytics.totalApac,
     ],
   );
 
@@ -1219,6 +1224,8 @@ export default function GlobalRmaPage() {
         Metric: "EMEA RMA",
         Value: analytics.totalEmea || 0,
       },
+      { Metric: "HK RMA", Value: analytics.totalHk || 0 },
+      { Metric: "APAC RMA", Value: analytics.totalApac || 0 },
       {
         Metric: "INW",
         Value: analytics.totalInWarranty || 0,
@@ -1362,7 +1369,7 @@ export default function GlobalRmaPage() {
         <ReportHeader
           eyebrow="Google Sheet Analytics"
         title="Global RMA"
-        description="Unified USA and EMEA RMA analysis from two Google Sheet tabs."
+        description="Unified USA, EMEA, HK and APAC RMA analysis from four Google Sheet tabs."
         loading={loading}
         syncing={syncing}
         syncedAt={report?.syncedAt}
@@ -1396,7 +1403,7 @@ export default function GlobalRmaPage() {
         <MetricCard
           title="Total Global RMA"
           value={analytics.totalRma || 0}
-          hint="Filtered USA and EMEA records"
+          hint="Filtered USA, EMEA, HK and APAC records"
           icon={FileSpreadsheet}
         />
 
@@ -1411,6 +1418,20 @@ export default function GlobalRmaPage() {
           title="EMEA RMA"
           value={analytics.totalEmea || 0}
           hint="EMEA source records"
+          icon={Globe2}
+        />
+
+        <MetricCard
+          title="HK RMA"
+          value={analytics.totalHk || 0}
+          hint="HK source records"
+          icon={Globe2}
+        />
+
+        <MetricCard
+          title="APAC RMA"
+          value={analytics.totalApac || 0}
+          hint="APAC source records"
           icon={Globe2}
         />
 
@@ -1480,7 +1501,7 @@ export default function GlobalRmaPage() {
 
       <section data-pdf-section="true" data-pdf-keep-together="true" data-pdf-grid="2" className="grid min-w-0 items-start gap-6 xl:grid-cols-2">
         <ChartCard
-          title="USA / EMEA RMA Distribution"
+          title="USA / EMEA / HK / APAC RMA Distribution"
           subtitle="Global RMA source comparison by region"
           height={360}
         >
@@ -2378,7 +2399,7 @@ export default function GlobalRmaPage() {
             </p>
 
             <h2 className="mt-1 text-lg font-black text-white">
-              Merged USA and EMEA data
+              Merged USA, EMEA, HK and APAC data
             </h2>
 
             <p className="mt-1 text-xs text-zinc-500">

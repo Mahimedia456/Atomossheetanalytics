@@ -55,6 +55,7 @@ function getValue(row = {}, aliases = []) {
 function getFirstEntryDate(row = {}) {
   const candidates = [
     "Entry Date",
+    "Date Issued",
     "Entry Date 2",
     "Entry Date 3",
     "Entry Date 4",
@@ -301,6 +302,8 @@ function toIsoDate(date) {
 function normalizeRegion(sourceRegion) {
   const text = normalizeUpper(sourceRegion);
 
+  if (text === "HK" || text === "HONG KONG") return "HK";
+  if (text.startsWith("APAC")) return "APAC";
   if (text.includes("EMEA")) {
     return "EMEA";
   }
@@ -929,6 +932,7 @@ function normalizeGlobalRmaRow(
   row,
   sourceRegion,
   rowNumber,
+  sourceTab = sourceRegion,
 ) {
   const region = normalizeRegion(sourceRegion);
 
@@ -1086,6 +1090,7 @@ function normalizeGlobalRmaRow(
       "RMA No# (from RO)",
       "RMA No (from RO)",
       "RMA Number",
+      "RMA",
       "RMA No",
       "RMA #",
     ]),
@@ -1128,7 +1133,7 @@ function normalizeGlobalRmaRow(
   );
 
   const city = cleanText(
-    getValue(row, ["City"]),
+    getValue(row, ["City", "Town, County"]),
   );
 
   const state = cleanText(
@@ -1178,6 +1183,7 @@ function normalizeGlobalRmaRow(
    */
   const companyName = cleanText(
     getValue(row, [
+      "Service Company",
       "Company (if Applicable)",
       "Company (If Applicable)",
       "Company if Applicable",
@@ -1232,11 +1238,12 @@ function normalizeGlobalRmaRow(
     sheetRowNumber:
       row.__sheetRowNumber || rowNumber,
 
-    sourceTab: sourceRegion,
+    sourceTab,
     sourceRegion: region,
     region,
 
     rmaNumber,
+    ticketNumber: cleanText(getValue(row, ["Ticket"])),
 
     entryDate: toIsoDate(entryDateObject),
     entryDateRaw: cleanText(entryDateRaw),
@@ -1321,6 +1328,20 @@ function normalizeGlobalRmaRow(
 
     raw: row,
   };
+}
+
+/* ATOMOS_HK_APAC_2026: New source tabs do not share the USA/EMEA resolution schema. */
+function normalizeAdditionalGlobalRmaRow(row, sourceRegion, rowNumber, tabName) {
+  const result = normalizeGlobalRmaRow(row, sourceRegion, rowNumber, tabName);
+  const hasResolutionEvidence = Boolean(
+    cleanText(result.actionRaw) || cleanText(result.processedDate) ||
+    cleanText(result.replacementOrderNumber) || cleanText(result.replacementSku) ||
+    cleanText(result.replacementSerialNumber)
+  );
+  if (!hasResolutionEvidence && result.rmaStatus === "Pending") {
+    result.rmaStatus = "Unknown";
+  }
+  return result;
 }
 
 function isMeaningfulRow(row) {
@@ -1690,7 +1711,7 @@ function buildLast12MonthTrendTable(
 }
 
 function buildRegionWarrantySummary(rows) {
-  const regions = ["USA", "EMEA"];
+  const regions = ["USA", "EMEA", "HK", "APAC"];
 
   return regions.map((region) => {
     const regionRows = rows.filter(
@@ -1819,10 +1840,14 @@ function buildUsEmeaSummary(rows) {
 
   const USA = buildRegionSummary("USA");
   const EMEA = buildRegionSummary("EMEA");
+  const HK = buildRegionSummary("HK");
+  const APAC = buildRegionSummary("APAC");
 
   return {
     USA,
     EMEA,
+    HK,
+    APAC,
 
     combined: {
       totalRecords: rows.length,
@@ -1993,6 +2018,7 @@ export function filterGlobalRmaRows(
       const searchableText = [
         row.region,
         row.rmaNumber,
+        row.ticketNumber,
         row.product,
         row.productName,
         row.productSku,
@@ -2068,18 +2094,16 @@ export function buildGlobalRmaAnalytics(
       ),
 
     totalEmea: rows
-      .filter(
-        (row) => row.region === "EMEA",
-      )
-      .reduce(
-        (sum, row) =>
-          sum +
-          Math.max(
-            1,
-            Number(row.quantity || 1),
-          ),
-        0,
-      ),
+      .filter((row) => row.region === "EMEA")
+      .reduce((sum, row) => sum + Math.max(1, Number(row.quantity || 1)), 0),
+
+    totalHk: rows
+      .filter((row) => row.region === "HK")
+      .reduce((sum, row) => sum + Math.max(1, Number(row.quantity || 1)), 0),
+
+    totalApac: rows
+      .filter((row) => row.region === "APAC")
+      .reduce((sum, row) => sum + Math.max(1, Number(row.quantity || 1)), 0),
 
     totalInWarranty: rows.filter(
       (row) =>
@@ -2540,6 +2564,9 @@ const usaTab =
 const emeaTab =
   process.env.GLOBAL_RMA_EMEA_TAB || "EMEA";
 
+const hkTab = process.env.GLOBAL_RMA_HK_TAB || "HK";
+const apacTab = process.env.GLOBAL_RMA_APAC_TAB || "APAC RMA";
+
 validateGlobalRmaTabs({
   usaTab,
   emeaTab,
@@ -2557,7 +2584,7 @@ validateGlobalRmaTabs({
     );
   }
 
-  const [usaSourceRows, emeaSourceRows] = await Promise.all([
+  const [usaSourceRows, emeaSourceRows, hkSourceRows, apacSourceRows] = await Promise.all([
     readSheetRows({
       spreadsheetId,
       tabName: usaTab,
@@ -2567,6 +2594,8 @@ validateGlobalRmaTabs({
       spreadsheetId,
       tabName: emeaTab,
     }),
+    readSheetRows({ spreadsheetId, tabName: hkTab }),
+    readSheetRows({ spreadsheetId, tabName: apacTab }),
   ]);
 
   const usaRows = usaSourceRows
@@ -2593,7 +2622,15 @@ validateGlobalRmaTabs({
    * Merge only inside backend memory.
    * No new Google Sheet tab is created.
    */
-  const rows = [...usaRows, ...emeaRows];
+  const hkRows = hkSourceRows
+    .map((row, index) => normalizeAdditionalGlobalRmaRow(row, "HK", row.__sheetRowNumber || index + 2, hkTab))
+    .filter(isMeaningfulRow);
+
+  const apacRows = apacSourceRows
+    .map((row, index) => normalizeAdditionalGlobalRmaRow(row, "APAC", row.__sheetRowNumber || index + 2, apacTab))
+    .filter(isMeaningfulRow);
+
+  const rows = [...usaRows, ...emeaRows, ...hkRows, ...apacRows];
 
   return {
     source: "google_sheet",
@@ -2603,11 +2640,15 @@ validateGlobalRmaTabs({
     tabs: {
       USA: usaTab,
       EMEA: emeaTab,
+      HK: hkTab,
+      APAC: apacTab,
     },
 
     sourceCounts: {
       USA: usaRows.length,
       EMEA: emeaRows.length,
+      HK: hkRows.length,
+      APAC: apacRows.length,
       total: rows.length,
     },
 
@@ -2619,7 +2660,7 @@ validateGlobalRmaTabs({
 
     message:
       `Global RMA loaded from "${usaTab}" and "${emeaTab}". ` +
-      `Merged ${usaRows.length} USA rows and ` +
-      `${emeaRows.length} EMEA rows in backend memory.`,
+      `Merged ${usaRows.length} USA, ${emeaRows.length} EMEA, ` +
+      `${hkRows.length} HK and ${apacRows.length} APAC records in backend memory.`,
   };
 }
