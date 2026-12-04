@@ -1,0 +1,87 @@
+﻿{
+    "patch":  "ATOMOS_FEATURE_FAULT_BATCH_V1",
+    "status":  "success",
+    "createdAt":  "2026-12-04T19:15:39.0763467+05:00",
+    "backupName":  "20261204-191538-c9fa9e7e",
+    "failure":  null,
+    "files":  [
+                  {
+                      "path":  "backend/src/services/globalRmaSheetService.js",
+                      "existed":  true,
+                      "beforeSha256":  "D166CE08272937870247BFCD408C15D6AD5D0E3EB61CE3E96ECCFC40FDA80CCB",
+                      "afterSha256":  "24C412A1B87A4734026D9C6F553CE5AA50E0CF48DACC3A4CE69A9D038054C796",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "backend/src/controllers/globalRmaController.js",
+                      "existed":  true,
+                      "beforeSha256":  "4DF7C02C7085D172C10077EF39284ABE98BB805974B1A4CEA858EC4119C70DC2",
+                      "afterSha256":  "4DF7C02C7085D172C10077EF39284ABE98BB805974B1A4CEA858EC4119C70DC2",
+                      "changed":  false
+                  },
+                  {
+                      "path":  "frontend/src/pages/reports/rma/GlobalRmaPage.jsx",
+                      "existed":  true,
+                      "beforeSha256":  "6D8903FE6861E4F6AF3ADC91A7C4E6F62D822267E9EBF8EBCE7D5B174C1E7C41",
+                      "afterSha256":  "6D8903FE6861E4F6AF3ADC91A7C4E6F62D822267E9EBF8EBCE7D5B174C1E7C41",
+                      "changed":  false
+                  },
+                  {
+                      "path":  "frontend/src/pages/reports/rma/GlobalRmaFilters.jsx",
+                      "existed":  true,
+                      "beforeSha256":  "0BDE5CE144AD35B5C7537D709ACA4752B850B435BAE3BB4D1D4A897BEC575C8C",
+                      "afterSha256":  "0BDE5CE144AD35B5C7537D709ACA4752B850B435BAE3BB4D1D4A897BEC575C8C",
+                      "changed":  false
+                  },
+                  {
+                      "path":  "backend/src/controllers/ticketController.js",
+                      "existed":  true,
+                      "beforeSha256":  "860F0126B333E000E741F956262671D804232A24129B8ABAA19F328936376470",
+                      "afterSha256":  "33FAA2B150F2F53E9394F2EFBC16404454EDA4ADA79E7F6A5472D48CBBE5C2A3",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "backend/src/index.js",
+                      "existed":  true,
+                      "beforeSha256":  "7EB0A3594B922BD131226FF75308F2023493BDD4733C4BE33590EA675A81E283",
+                      "afterSha256":  "4D341D5EDF3E687DA392D44BC862E81240ED737474E0D21418D9025A2F0011E4",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend/src/App.jsx",
+                      "existed":  true,
+                      "beforeSha256":  "6A1C740DCEEFCFE8CBBF4CD4476947838D4C0EDB034BEA665C8E45ADCAD7DED1",
+                      "afterSha256":  "8BCD24374A89AC3CCA5BC13BB29BA0F8EC18B38A895F049E7AFD834F77AB280F",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend/src/layouts/AppLayout.jsx",
+                      "existed":  true,
+                      "beforeSha256":  "07653B5DE1DB995A170DAB0B41B28B2644000FD39BBEB780B1A64A886EC5FE5C",
+                      "afterSha256":  "79CDFF717C7C27A2A8D80A8BEB73B4541AFCFD48D19043A776D4C1B883643C54",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "backend/src/routes/featureRequestRoutes.js",
+                      "existed":  false,
+                      "beforeSha256":  null,
+                      "afterSha256":  "00D0550D971C90050778EBF535F826C48BCCBE717432EE81783D872D183F448F",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend/src/services/featureRequestsApi.js",
+                      "existed":  false,
+                      "beforeSha256":  null,
+                      "afterSha256":  "1F1F8B213D7453B73DA866200FC1E51A4D36D30977A86A421BE8E45E8DBBB3FF",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend/src/pages/reports/feature-requests/FeatureRequestsPage.jsx",
+                      "existed":  false,
+                      "beforeSha256":  null,
+                      "afterSha256":  "D6EE5590625C1E150E66788EEB0D11E653F878438D38645A379DB6057A92C2B1",
+                      "changed":  true
+                  }
+              ],
+    "completedAt":  "2026-12-04T19:15:57.6942159+05:00"
+}

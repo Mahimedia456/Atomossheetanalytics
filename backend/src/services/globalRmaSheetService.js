@@ -1222,10 +1222,12 @@ function normalizeGlobalRmaRow(
     replacementSerialNumber,
   });
 
-  const faultCategory =
-    deriveFaultCategory(
-      `${faultDescription} ${roNotes}`,
-    );
+  /* ATOMOS_FEATURE_FAULT_20261204_V1
+   * Use the exact sheet's Fault Category instead of inferring it from
+   * Return Reason, Notes, or the old Fault Description column.
+   * When blank, do not fabricate a diagnosis or category.
+   */
+  const faultCategory = cleanText(getValue(row, ["Fault Category"])) || "Uncategorized";
 
   return {
     id: `${region}-${

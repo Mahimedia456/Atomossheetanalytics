@@ -13,6 +13,7 @@ import LoginPage from "./pages/auth/LoginPage";
 import HomePage from "./pages/dashboard/HomePage";
 
 import TicketAnalyticsPage from "./pages/reports/tickets/TicketAnalyticsPage";
+import FeatureRequestsPage from "./pages/reports/feature-requests/FeatureRequestsPage";
 import SatisfactionPage from "./pages/reports/satisfaction/SatisfactionPage";
 import GlobalRmaPage from "./pages/reports/rma/GlobalRmaPage";
 import AgentPerformancePage from "./pages/reports/agents/AgentPerformancePage";
@@ -106,6 +107,15 @@ export default function App() {
           element={
             <ProtectedRoute permission="satisfaction:view">
               <SatisfactionPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/reports/feature-requests"
+          element={
+            <ProtectedRoute permission="tickets:view">
+              <FeatureRequestsPage />
             </ProtectedRoute>
           }
         />

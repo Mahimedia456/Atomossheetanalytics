@@ -13,6 +13,7 @@ import rmaRoutes from "./routes/rmaRoutes.js";
 import satisfactionRoutes from "./routes/satisfactionRoutes.js";
 import socialRoutes from "./routes/socialRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
+import featureRequestRoutes from "./routes/featureRequestRoutes.js";
 
 const app = express();
 
@@ -87,6 +88,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/tickets", ticketRoutes);
+app.use("/api/feature-requests", featureRequestRoutes);
 app.use("/api/satisfaction", satisfactionRoutes);
 app.use("/api/ai/satisfaction", aiSatisfactionRoutes);
 app.use("/api/rma", rmaRoutes);

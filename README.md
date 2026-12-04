@@ -1,60 +1,35 @@
-# Atomos Global RMA: HK + APAC integration with safe rollback
+# Atomos Feature Requests + Fault Category Installer V3 (safe existing-file handling)
 
-**IMPORTANT: This is the new patch to use if you have not applied the old HK/APAC patches.** Do not apply the earlier ZIP first.
+This replaces V2. **Do not delete existing Feature Requests files.** V2 blocked at `backend\src\routes\featureRequestRoutes.js` even when an earlier attempt had created compatible code. V3 backs up and stages **every existing file**, including any of the three new-feature paths, and preserves an existing compatible file instead of overwriting it.
 
-Spreadsheet: `1AKGIxOir7zfGk4ipIcBu30WgzsvXGj_IHtUHF86EM4c`
-- HK: gid 1376188176. Title row 1, headers row 2. **No Region column**.
-- APAC RMA: headers row 1.
-- HK source region = HK, APAC RMA source region = APAC.
-- USA and EMEA original source tabs preserved.
-
-## Files in ZIP
-- `PATCH-HK-APAC.cjs`: targeted backend/frontend integration.
-- `APPLY-HK-APAC.ps1`: preflight, snapshot, patch, compile verification, automatic rollback on failure.
-- `ROLLBACK-HK-APAC.ps1`: manual rollback, with SHA256 safety guards.
-- `README.md`.
-
-Only the following **four existing project files** may be modified by the patch:
-1. `backend/src/services/globalRmaSheetService.js`
-2. `backend/src/controllers/globalRmaController.js`
-3. `frontend/src/pages/reports/rma/GlobalRmaPage.jsx`
-4. `frontend/src/pages/reports/rma/GlobalRmaFilters.jsx`
-
-## Apply
-Extract to **`E:\atomos-zendesk-analytics`**, where `frontend` and `backend` already exist.
+## Install
+Extract ZIP to `E:\atomos-zendesk-analytics` with overwrite enabled, then:
 
 ```powershell
 cd E:\atomos-zendesk-analytics
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\APPLY-HK-APAC.ps1
+.\RUN-FEATURE-FAULT-V3.ps1
 ```
 
-### Safety mechanism
-1. Save untouched copies of the four files under `HK-APAC-ROLLBACK/<timestamp-id>/` along with a SHA256 manifest.
-2. Apply the Node patch to **separate temporary copies first**. If an anchor is missing, **real source is not changed**.
-3. Verify staged backend/controller syntax; apply only if preflight succeeds and original hashes are unchanged.
-4. Run backend syntax checks and `npm run build` with a **temporary output directory**, not the existing `frontend/dist`.
-5. If verification fails after copying, restore all original source files and verify hashes.
-6. If successful, preserve the backup to allow rollback at any time.
+Expected startup banner:
+`ATOMOS FEATURE+FAULT INSTALLER V3 | Existing files respected | Safe Batch`
 
-It does **not** alter the original Google Sheet and does not change database data or `.env` files.
+If a pre-existing feature file is incompatible with the batch's expected import/export interface, V3 will stop without modifying live sources. It will print the **specific conflicting file**; send that file to reconcile. It intentionally will not silently overwrite user code.
 
-## Manual rollback
-From project root, run:
+## Rollback
 
 ```powershell
-.\ROLLBACK-HK-APAC.ps1
+cd E:\atomos-zendesk-analytics
+.\ROLLBACK-FEATURE-FAULT-V3.ps1
 ```
 
-It automatically selects the latest *successful* backup. Alternatively, specify exact ID shown during apply:
+The installer creates SHA256 backups, works in a temporary staging tree, checks backend JavaScript syntax, then performs a Vite production build to a **temporary directory** rather than replacing `frontend/dist`. On failure after commit, it restores existing files and deletes **only files that did not exist before this run**. Existing pre-patch feature files remain intact.
 
-```powershell
-.\ROLLBACK-HK-APAC.ps1 -BackupName '20261204-143000-ab12cd34'
-```
+## What the batch does
+- Feature Requests nav before Global RMA, date-wise analytics and table, using Ticket `Feature Request Summary with priority`.
+- Exact `Fault Category` from USA, EMEA, HK, APAC RMA, not inference from note strings.
+- HK/APAC region integration included, if not already applied.
+- Google Sheet data untouched.
 
-The script refuses to overwrite source edited *after the patch*. If intentional, inspect and back up those edits separately, then run `-Force`.
-
-## After verification
-The apply script builds only into a temporary directory so your current `frontend/dist` remains unchanged. To deploy, run the usual frontend build and backend deployment separately **after** reviewing the result. Then sync Global RMA.
-
-**Verification:** The patch generator has been dry-run against the uploaded frontend/backend baseline, and both patched backend JS syntax checks passed. The PowerShell Windows execution, full frontend Vite build, deployed sync and final dashboard charts have not yet been run in the user's local environment.
+## Verification
+Checked the patch generator and backend syntax against test source trees with both fresh and pre-existing Feature Requests files. Full Windows PowerShell execution and Vite build must run on your machine.

@@ -36,6 +36,10 @@ const defaultPages = [
     path: "/reports/tickets",
   },
   {
+    title: "Feature Requests",
+    path: "/reports/feature-requests",
+  },
+  {
     title: "Global RMA",
     path: "/reports/rma",
   },
