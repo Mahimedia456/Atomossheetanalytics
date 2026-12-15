@@ -629,6 +629,12 @@ export function buildRmaAnalytics(
   };
 }
 
+/* ATOMOS_RUSH_FEATURE_FILTERS_V1: backend Rush months */
+const RUSH_MONTH_SEQUENCE = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
 export function buildRmaFilterOptions(
   rows = [],
 ) {
@@ -667,10 +673,9 @@ export function buildRmaFilterOptions(
         "region",
       ),
 
-    months:
-      unique(
-        "month",
-      ),
+    months: RUSH_MONTH_SEQUENCE.filter((month) =>
+      unique('month').some((value) => value.toLowerCase() === month.toLowerCase())
+    ),
 
     products:
       unique(

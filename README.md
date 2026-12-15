@@ -1,35 +1,52 @@
-# Atomos Feature Requests + Fault Category Installer V3 (safe existing-file handling)
+# ATOMOS Rush RMA Month + Feature Requests Product Filter
 
-This replaces V2. **Do not delete existing Feature Requests files.** V2 blocked at `backend\src\routes\featureRequestRoutes.js` even when an earlier attempt had created compatible code. V3 backs up and stages **every existing file**, including any of the three new-feature paths, and preserves an existing compatible file instead of overwriting it.
+**Compatible with Feature Requests + HK/APAC + Fault Category V3.**
+
+## Changes
+
+1. Rush RMA **Month** options display January through December in calendar order, ignoring any non-month SKU (for example ATOMSUN009-E). The existing **Device Name/Product** selector stays separate. The backend filters malformed month options too. No source RMA data or analytics totals are altered.
+2. Feature Requests page gets a **Product** dropdown (All Products + all distinct Ticket product names). Each selection filters the **existing date-filtered** Ticket feature request rows, KPI totals, monthly chart, priority chart, product chart, and records table **together**.
+3. The product list is built from the full set of nonempty Feature Request Summary rows, not from the currently filtered subset, so options remain available when dates change.
+4. Handles ticket rows with multiple products as distinct comma-separated items. Ignores blank product names. Original Google Sheet and all other modules are untouched.
+
+## Files changed (only five)
+- `frontend/src/pages/reports/rush-rma/RushRmaFilters.jsx`
+- `backend/src/services/rmaSheetService.js`
+- `frontend/src/pages/reports/feature-requests/FeatureRequestsPage.jsx`
+- `frontend/src/services/featureRequestsApi.js`
+- `backend/src/controllers/ticketController.js`
+
+No complete report pages are overwritten with historical snapshots. All modifications are scoped to expected current source anchors.
 
 ## Install
-Extract ZIP to `E:\atomos-zendesk-analytics` with overwrite enabled, then:
+
+Extract the ZIP directly into `E:\atomos-zendesk-analytics` (not `frontend`). Run in PowerShell:
 
 ```powershell
 cd E:\atomos-zendesk-analytics
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\RUN-FEATURE-FAULT-V3.ps1
+.\APPLY-RUSH-FEATURE-FILTERS.ps1
 ```
 
-Expected startup banner:
-`ATOMOS FEATURE+FAULT INSTALLER V3 | Existing files respected | Safe Batch`
-
-If a pre-existing feature file is incompatible with the batch's expected import/export interface, V3 will stop without modifying live sources. It will print the **specific conflicting file**; send that file to reconcile. It intentionally will not silently overwrite user code.
+The installer takes an SHA256 backup under `ATOMOS-RUSH-FEATURE-BACKUPS/<timestamp-id>`, applies to temporary copies first, and only then updates your working source. It performs `node --check` and builds Vite **into a temporary folder** to preserve your existing `frontend/dist`. On failure after apply it restores original source, hash-verified.
 
 ## Rollback
 
 ```powershell
-cd E:\atomos-zendesk-analytics
-.\ROLLBACK-FEATURE-FAULT-V3.ps1
+.\ROLLBACK-RUSH-FEATURE-FILTERS.ps1
 ```
 
-The installer creates SHA256 backups, works in a temporary staging tree, checks backend JavaScript syntax, then performs a Vite production build to a **temporary directory** rather than replacing `frontend/dist`. On failure after commit, it restores existing files and deletes **only files that did not exist before this run**. Existing pre-patch feature files remain intact.
+By default it selects the latest successful snapshot; `-BackupName` specifies an older one. It refuses to overwrite any newer local edits without explicit `-Force`.
 
-## What the batch does
-- Feature Requests nav before Global RMA, date-wise analytics and table, using Ticket `Feature Request Summary with priority`.
-- Exact `Fault Category` from USA, EMEA, HK, APAC RMA, not inference from note strings.
-- HK/APAC region integration included, if not already applied.
-- Google Sheet data untouched.
+## After success
 
-## Verification
-Checked the patch generator and backend syntax against test source trees with both fresh and pre-existing Feature Requests files. Full Windows PowerShell execution and Vite build must run on your machine.
+To publish, deploy the updated backend and rebuild/deploy the frontend through your normal workflow. The source-only installer does not alter already-deployed production data or run Google Sheet sync.
+
+## Verification performed during preparation
+
+- Static Node patch syntax: PASS.
+- Staged dry run against the provided backend/frontend snapshots with V3 feature integration: PASS.
+- Backend JS syntax checks after patch: PASS.
+- Second patch run: no-op / idempotency PASS.
+
+PowerShell execution and your actual Vite build will be verified by the installer on Windows. No claims of production/deployed verification.

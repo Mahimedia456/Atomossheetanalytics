@@ -1,9 +1,11 @@
 import { apiClient } from "./apiClient";
 
-export async function fetchFeatureRequests({ dateFrom = "", dateTo = "", limit = 8000 } = {}) {
+export async function fetchFeatureRequests({ dateFrom = "", dateTo = "", product = "", limit = 8000 } = {}) {
   const params = new URLSearchParams();
   if (dateFrom) params.set("dateFrom", dateFrom);
   if (dateTo) params.set("dateTo", dateTo);
+  /* ATOMOS_RUSH_FEATURE_FILTERS_V1: product query */
+  if (product) params.set('product', product);
   params.set("limit", String(limit));
   const { data } = await apiClient.get(`/feature-requests?${params.toString()}`);
   return data;

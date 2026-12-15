@@ -135,7 +135,18 @@ export async function getFeatureRequestReport(req, res) {
     const withSummary = ticketCache.rows.filter((row) =>
       String(row.featureRequestSummary || "").trim(),
     );
-    const filtered = filterTickets(withSummary, { fromDate: dateFrom, toDate: dateTo });
+    /* ATOMOS_RUSH_FEATURE_FILTERS_V1: product-aware Feature Request filter */
+    const product = String(req.query.product || '').trim();
+    const products = Array.from(new Set(
+      withSummary.flatMap((row) =>
+        String(row.product || '').split(',').map((item) => item.trim()).filter(Boolean)
+      )
+    )).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    const datedRows = filterTickets(withSummary, { fromDate: dateFrom, toDate: dateTo });
+    const filtered = product
+      ? datedRows.filter((row) => String(row.product || '').split(',')
+          .some((name) => name.trim().toLowerCase() === product.toLowerCase()))
+      : datedRows;
     const rows = filtered.map((row) => ({
       ticketNumber: row.ticketNumber,
       date: row.date,
@@ -166,6 +177,7 @@ export async function getFeatureRequestReport(req, res) {
         priorityUnspecified: rows.filter((row) => row.priority === "Not specified").length,
         byPriority, byMonth, byProduct,
       },
+      filters: { products },
       rows: rows.slice(0, limit), rowsLimited: rows.length > limit,
     });
   } catch (error) {

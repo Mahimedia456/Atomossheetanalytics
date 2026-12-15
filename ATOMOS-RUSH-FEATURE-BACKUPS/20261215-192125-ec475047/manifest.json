@@ -1,0 +1,40 @@
+﻿{
+    "patch":  "ATOMOS_RUSH_FEATURE_FILTERS_V1",
+    "backupName":  "20261215-192125-ec475047",
+    "createdAt":  "2026-12-15T19:21:26.4305935+05:00",
+    "status":  "success",
+    "failure":  null,
+    "files":  [
+                  {
+                      "path":  "backend\\src\\services\\rmaSheetService.js",
+                      "originalHash":  "D9BCCEBB9B93D18DDBE902347D5E9FA5EAE21DC68AD5F392064219C3CB0B0154",
+                      "patchedHash":  "FE06DAEC93EEBD8A5508E772A509A7A418B827594BC6774F100F75404F31458B",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "backend\\src\\controllers\\ticketController.js",
+                      "originalHash":  "33FAA2B150F2F53E9394F2EFBC16404454EDA4ADA79E7F6A5472D48CBBE5C2A3",
+                      "patchedHash":  "38E55AC07EC2FB6E12575A4D2847369F8AFB716D9BEEFD1ED71C0009A582EBF9",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend\\src\\pages\\reports\\rush-rma\\RushRmaFilters.jsx",
+                      "originalHash":  "1CEEC4371F6721789E980168B22169F1F513F8D4D0078C96C62A262F4CD6AABE",
+                      "patchedHash":  "77F74AC86026C90F42901D26C19F664A8DD2C197189C45E9D33613F66C928829",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend\\src\\pages\\reports\\feature-requests\\FeatureRequestsPage.jsx",
+                      "originalHash":  "D6EE5590625C1E150E66788EEB0D11E653F878438D38645A379DB6057A92C2B1",
+                      "patchedHash":  "0B91924202E925D3F4697C08AA7955DB183D1755C6DD750CBC240E41A30C0E08",
+                      "changed":  true
+                  },
+                  {
+                      "path":  "frontend\\src\\services\\featureRequestsApi.js",
+                      "originalHash":  "1F1F8B213D7453B73DA866200FC1E51A4D36D30977A86A421BE8E45E8DBBB3FF",
+                      "patchedHash":  "4BF925F3891CE5FFCA703D7748869D4CA9C8954D09592D6AA4427464EBCC8E1C",
+                      "changed":  true
+                  }
+              ],
+    "completedAt":  "2026-12-15T19:21:52.8795233+05:00"
+}

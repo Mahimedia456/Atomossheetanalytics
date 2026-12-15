@@ -15,6 +15,16 @@ export const initialRushRmaFilters = {
 const inputClassName =
   "input min-h-[46px] w-full [color-scheme:dark]";
 
+/* ATOMOS_RUSH_FEATURE_FILTERS_V1: Rush month dropdown */
+const RUSH_MONTH_SEQUENCE = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+function getRushMonthOptions(items) {
+  const selected = new Set((Array.isArray(items) ? items : []).map((value) => String(value || '').trim().toLowerCase()));
+  return RUSH_MONTH_SEQUENCE.filter((month) => selected.has(month.toLowerCase()));
+}
+
 function SelectField({
   label,
   value,
@@ -204,7 +214,7 @@ export default function RushRmaFilters({
             )
           }
           options={
-            options.months || []
+            getRushMonthOptions(options.months)
           }
         />
 

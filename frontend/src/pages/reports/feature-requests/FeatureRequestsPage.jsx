@@ -9,7 +9,7 @@ import MetricCard from "../../../components/MetricCard";
 import ReportHeader from "../../../components/ReportHeader";
 import { fetchFeatureRequests, syncFeatureRequests } from "../../../services/featureRequestsApi";
 
-const initialFilters = { dateFrom: "", dateTo: "" };
+const initialFilters = { dateFrom: "", dateTo: "", product: "" };
 const PRIORITY_COLOR = {
   High: "#ef4444",
   Medium: "#f59e0b",
@@ -66,7 +66,7 @@ export default function FeatureRequestsPage() {
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
 
-  const filterKey = `${filters.dateFrom}|${filters.dateTo}`;
+  const filterKey = `${filters.dateFrom}|${filters.dateTo}|${filters.product}`;
   const loadReport = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -74,6 +74,7 @@ export default function FeatureRequestsPage() {
       const data = await fetchFeatureRequests({
         dateFrom: filters.dateFrom,
         dateTo: filters.dateTo,
+        product: filters.product,
         limit: 8000,
       });
       setReport(data);
@@ -110,6 +111,7 @@ export default function FeatureRequestsPage() {
     [analytics.byPriority],
   );
   const byProduct = (analytics.byProduct || []).slice(0, 12);
+  const productOptions = report?.filters?.products || [];
 
   return (
     <main className="mx-auto w-full max-w-[1800px] space-y-6 px-4 py-6 sm:px-6">
@@ -123,7 +125,7 @@ export default function FeatureRequestsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.15em] text-[#00dcc5]">Feature Request Filters</p>
-            <h2 className="mt-1 text-xl font-black text-white">Filter requests by date</h2>
+            <h2 className="mt-1 text-xl font-black text-white">Filter requests by date and product</h2>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setFilters(initialFilters)} className="inline-flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-2 text-xs font-black text-zinc-200 hover:border-[#00dcc5]">
@@ -134,9 +136,24 @@ export default function FeatureRequestsPage() {
             </button>
           </div>
         </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
           <DateField label="Date from" name="dateFrom" value={filters.dateFrom} onChange={(event) => setFilters((s) => ({ ...s, dateFrom: event.target.value }))} />
           <DateField label="Date to" name="dateTo" value={filters.dateTo} onChange={(event) => setFilters((s) => ({ ...s, dateTo: event.target.value }))} />
+          {/* ATOMOS_RUSH_FEATURE_FILTERS_V1: product dropdown */}
+          <label className="block min-w-0 space-y-2">
+            <span className="text-[11px] font-black uppercase tracking-[0.14em] text-zinc-500">Product</span>
+            <select
+              aria-label="Feature Request Product"
+              className="input min-h-[46px] w-full [color-scheme:dark]"
+              value={filters.product}
+              onChange={(event) => setFilters((current) => ({ ...current, product: event.target.value }))}
+            >
+              <option value="">All Products</option>
+              {productOptions.map((product) => (
+                <option key={product} value={product}>{product}</option>
+              ))}
+            </select>
+          </label>
         </div>
         {filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo ? (
           <p className="mt-3 text-sm font-bold text-amber-300">The starting date is after the ending date.</p>
