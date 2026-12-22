@@ -1,0 +1,26 @@
+{
+  "patch": "ATOMOS_RMA_ACTION_STATUS_TYPE_20261222",
+  "id": "2026-12-22-08-44-37-39e4c0aa",
+  "createdAt": "2026-12-22T08:44:37.749Z",
+  "status": "already_applied",
+  "files": [
+    {
+      "path": "backend/src/services/globalRmaSheetService.js",
+      "beforeSha256": "c23990b7115a97fe47e8e23da07b335b6b7718e09d48c3cfc77f32d3a00bc02c",
+      "afterSha256": "c23990b7115a97fe47e8e23da07b335b6b7718e09d48c3cfc77f32d3a00bc02c",
+      "changed": false
+    },
+    {
+      "path": "frontend/src/pages/reports/rma/GlobalRmaPage.jsx",
+      "beforeSha256": "c8ce8e25322b9bfa5a6af236073ed11376cb1dfdc0228dc5e887dee6f0be0a4c",
+      "afterSha256": "c8ce8e25322b9bfa5a6af236073ed11376cb1dfdc0228dc5e887dee6f0be0a4c",
+      "changed": false
+    },
+    {
+      "path": "frontend/src/pages/reports/rma/GlobalRmaFilters.jsx",
+      "beforeSha256": "b0180a593bdd15a2f4291113ad2ae63cc610b9966c8ad1f7855958a20b839e5d",
+      "afterSha256": "b0180a593bdd15a2f4291113ad2ae63cc610b9966c8ad1f7855958a20b839e5d",
+      "changed": false
+    }
+  ]
+}

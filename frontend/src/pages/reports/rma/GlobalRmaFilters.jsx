@@ -169,6 +169,16 @@ export default function GlobalRmaFilters({
           allLabel="All products"
         />
 
+        {/* ATOMOS_RMA_ACTION_STATUS_TYPE_20261222: separate RMA Type values from the source dropdown */}
+        <SelectFilter
+          label="RMA Type"
+          name="rmaType"
+          value={filters.rmaType}
+          options={options.rmaTypes || []}
+          onChange={onChange}
+          allLabel="All RMA types"
+        />
+
         <SelectFilter
           label="RMA status"
           name="rmaStatus"

@@ -1211,16 +1211,14 @@ function normalizeGlobalRmaRow(
   const warrantyStatus =
     normalizeWarrantyStatus(warrantySource);
 
-  const actionTaken =
-    normalizeActionTaken(actionRaw);
-
-  const rmaStatus = deriveRmaStatus({
-    action: actionRaw,
-    processedDate: processedDateRaw,
-    replacementOrderNumber,
-    replacementSku,
-    replacementSerialNumber,
-  });
+  /* ATOMOS_RMA_ACTION_STATUS_TYPE_20261222: Do not recategorize the Action dropdown or infer RMA Status.
+   * USA/EMEA source rows have real Action, RMA Status and RMA Type columns.
+   * Other source tabs without an RMA Status value must not get an invented one.
+   */
+  const actionTaken = cleanText(actionRaw);
+  const rmaStatus = ["USA", "EMEA"].includes(region)
+    ? cleanText(getValue(row, ["RMA Status"]))
+    : "";
 
   /* ATOMOS_FEATURE_FAULT_20261204_V1
    * Use the exact sheet's Fault Category instead of inferring it from
@@ -1293,7 +1291,7 @@ function normalizeGlobalRmaRow(
     serialNumber,
     replacementSerialNumber,
 
-    rmaType: rmaType || "Unknown",
+    rmaType,
     stockType: stockType || "Unknown",
     receivedStockType,
     receiveOnly,
@@ -1804,22 +1802,22 @@ function buildUsEmeaSummary(rows) {
 
       replaced: regionRows.filter(
         (row) =>
-          row.actionTaken === "Replaced",
+          normalizeActionTaken(row.actionTaken) === "Replaced",
       ).length,
 
       repaired: regionRows.filter(
         (row) =>
-          row.actionTaken === "Repaired",
+          normalizeActionTaken(row.actionTaken) === "Repaired",
       ).length,
 
       processed: regionRows.filter(
         (row) =>
-          row.rmaStatus !== "Pending",
+          (Boolean(cleanText(row.rmaStatus)) && !/^pending/i.test(cleanText(row.rmaStatus))),
       ).length,
 
       pending: regionRows.filter(
         (row) =>
-          row.rmaStatus === "Pending",
+          /^pending/i.test(cleanText(row.rmaStatus)),
       ).length,
 
       topProducts: countBy(
@@ -2124,17 +2122,17 @@ export function buildGlobalRmaAnalytics(
 
     totalReplaced: rows.filter(
       (row) =>
-        row.actionTaken === "Replaced",
+        normalizeActionTaken(row.actionTaken) === "Replaced",
     ).length,
 
     totalRepaired: rows.filter(
       (row) =>
-        row.actionTaken === "Repaired",
+        normalizeActionTaken(row.actionTaken) === "Repaired",
     ).length,
 
     totalPending: rows.filter(
       (row) =>
-        row.rmaStatus === "Pending",
+        /^pending/i.test(cleanText(row.rmaStatus)),
     ).length,
 
     totalCustomers: rows
@@ -2224,7 +2222,7 @@ export function buildGlobalRmaAnalytics(
     }),
 
     byRmaStatus: countBy(
-      rows,
+      rows.filter((row) => cleanText(row.rmaStatus)),
       "rmaStatus",
       {
         useQuantity: true,
@@ -2232,7 +2230,7 @@ export function buildGlobalRmaAnalytics(
     ),
 
     byActionTaken: countBy(
-      rows,
+      rows.filter((row) => cleanText(row.actionTaken)),
       "actionTaken",
       {
         useQuantity: true,
@@ -2263,7 +2261,7 @@ export function buildGlobalRmaAnalytics(
       },
     ),
 
-    byRmaType: countBy(rows, "rmaType", {
+    byRmaType: countBy(rows.filter((row) => cleanText(row.rmaType)), "rmaType", {
       useQuantity: true,
     }),
 

@@ -56,6 +56,7 @@ const initialFilters = {
   region: "",
   product: "",
   rmaStatus: "",
+  rmaType: "",
   actionTaken: "",
   faultCategory: "",
   customerType: "",
@@ -665,6 +666,7 @@ export default function GlobalRmaPage() {
 
   const [chartLimits, setChartLimits] = useState({
     rmaStatus: "10",
+    rmaType: "10",
     actionTaken: "10",
     customerType: "10",
     productTrend: "10",
@@ -760,6 +762,12 @@ export default function GlobalRmaPage() {
       analytics.byRmaStatus,
       chartLimits.rmaStatus,
     ],
+  );
+
+  /* ATOMOS_RMA_ACTION_STATUS_TYPE_20261222: RMA Type chart uses the exact source values. */
+  const rmaTypeRows = useMemo(
+    () => applyChartLimit(analytics.byRmaType || [], chartLimits.rmaType),
+    [analytics.byRmaType, chartLimits.rmaType],
   );
 
   const actionRows = useMemo(
@@ -1646,6 +1654,35 @@ export default function GlobalRmaPage() {
                 )}
               </Bar>
             </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        {/* ATOMOS_RMA_ACTION_STATUS_TYPE_20261222: exact source RMA Type distribution */}
+        <ChartCard
+          title="RMA by Type"
+          subtitle="RMA Type values directly from USA and EMEA: Regular, DTC and other sheet options"
+          limit={chartLimits.rmaType}
+          onLimitChange={(value) => updateChartLimit("rmaType", value)}
+          height={360}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={rmaTypeRows}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={65}
+                outerRadius={105}
+                label={PieLabel}
+              >
+                {rmaTypeRows.map((_, index) => (
+                  <Cell key={"rma-type-" + index} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip content={<DarkTooltip valueLabel="RMA" />} />
+            </PieChart>
           </ResponsiveContainer>
         </ChartCard>
 
