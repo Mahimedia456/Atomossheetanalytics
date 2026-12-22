@@ -135,11 +135,9 @@ export default function App() {
         <Route
           path="/reports/agents"
           element={
-            <AdminOnlyRoute>
-              <ProtectedRoute permission="agents:view">
-                <AgentPerformancePage />
-              </ProtectedRoute>
-            </AdminOnlyRoute>
+            <ProtectedRoute permission="agents:view">
+              <AgentPerformancePage />
+            </ProtectedRoute>
           }
         />
 

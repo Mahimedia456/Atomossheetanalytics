@@ -54,6 +54,11 @@ const defaultPages = [
     path: "/reports/satisfaction",
   },
   {
+    title: "Agent Performance",
+    path: "/reports/agents",
+    permission: "agents:view",
+  },
+  {
     title: "Social",
     path: "/reports/social",
   },
@@ -293,6 +298,7 @@ export default function AppLayout({
   const visiblePages = useMemo(() => {
     const filtered = sourcePages.filter((page) => {
       if (page.adminOnly && !adminUser) return false;
+      if (page.permission && !user?.permissions?.includes(page.permission)) return false;
       const key = moduleKeyForPath(page.path);
       return !key || modules[key] !== false;
     });
@@ -300,7 +306,7 @@ export default function AppLayout({
       filtered.push({ title: "Module Control", path: "/private/modules" });
     }
     return filtered;
-  }, [sourcePages, adminUser, modules, user?.role]);
+  }, [sourcePages, adminUser, modules, user?.role, user?.permissions]);
 
   const dashboardHomePath = modules.home && adminUser && user?.role !== "owner"
     ? "/" : safeLandingPath(modules, user);
