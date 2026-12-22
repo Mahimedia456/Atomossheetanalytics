@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 const buildDemoUsers = () => {
   return [
@@ -40,6 +41,18 @@ const buildDemoUsers = () => {
 
 export async function loginUser({ email, password }) {
   const users = buildDemoUsers();
+  const ownerEmail = String(process.env.OWNER_EMAIL || "").trim().toLowerCase();
+  const ownerHash = String(process.env.OWNER_PASSWORD_HASH || "").trim();
+  if (ownerEmail && ownerHash) {
+    users.push({
+      id: `owner:${ownerEmail}`,
+      name: "Private Owner",
+      email: ownerEmail,
+      passwordHash: ownerHash,
+      role: "owner",
+      permissions: ["dashboard:view", "tickets:view", "satisfaction:view", "rma:view", "agents:view", "rush-rma:view", "social:view", "admin:view", "controls:manage"],
+    });
+  }
 
   const user = users.find(
     (item) => item.email?.toLowerCase() === email?.toLowerCase()
@@ -49,7 +62,9 @@ export async function loginUser({ email, password }) {
     throw new Error("Invalid email or password");
   }
 
-  const isValid = password === user.password;
+  const isValid = user.role === "owner"
+    ? await bcrypt.compare(String(password || ""), user.passwordHash)
+    : password === user.password;
 
   if (!isValid) {
     throw new Error("Invalid email or password");
@@ -66,7 +81,7 @@ export async function loginUser({ email, password }) {
     { expiresIn: "7d" }
   );
 
-  const { password: hiddenPassword, ...safeUser } = user;
+  const { password: hiddenPassword, passwordHash: hiddenHash, ...safeUser } = user;
 
   return {
     token,
@@ -77,3 +92,5 @@ export async function loginUser({ email, password }) {
 export function verifyToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
 }
+
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

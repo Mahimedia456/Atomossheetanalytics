@@ -1,0 +1,127 @@
+﻿{
+    "version":  "ATOMOS_OWNER_MODULE_CONTROLS_V1",
+    "createdAt":  "2026-12-22T15:24:31.3523165+05:00",
+    "status":  "success",
+    "entries":  [
+                    {
+                        "rel":  "backend\\src\\services\\authService.js",
+                        "existed":  true,
+                        "beforeHash":  "91F6722A4D271BC1B6FEE5FCF781D2496E6272F160A7B877B1AA4A8D78F64DD4",
+                        "afterHash":  "3C3B905BC24A02FD89103E5CA847793CBC78B4B35844288B583409491BC4714C",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "backend\\src\\index.js",
+                        "existed":  true,
+                        "beforeHash":  "4D341D5EDF3E687DA392D44BC862E81240ED737474E0D21418D9025A2F0011E4",
+                        "afterHash":  "545B575313F718B11C48677C0C4E26B4DF002CC42D4F5374D2CD6ECCFE3EE8BE",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\main.jsx",
+                        "existed":  true,
+                        "beforeHash":  "0DFF050B07292C24CCA7CD8ADEECD6E48EF7D3F2EC8EFFB106F7185847C693D6",
+                        "afterHash":  "F1257B7EFFFD40872F54F3A0DE11030188E514DD74201F279E880625CFC4A677",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\App.jsx",
+                        "existed":  true,
+                        "beforeHash":  "8BCD24374A89AC3CCA5BC13BB29BA0F8EC18B38A895F049E7AFD834F77AB280F",
+                        "afterHash":  "801AFBA0B1D577F42D078206C42DBB841FD05FF16729D6E3CE4384B83273CB43",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\components\\ProtectedRoute.jsx",
+                        "existed":  true,
+                        "beforeHash":  "92C39F94AD9B569E50F7C857785A4D8BF7F1147FDB330422A48CCCA401579026",
+                        "afterHash":  "1588DF99FE11A1F649C1D363731DC7EC87CF27142873F836930DA0C786DBB1F1",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\layouts\\AppLayout.jsx",
+                        "existed":  true,
+                        "beforeHash":  "79CDFF717C7C27A2A8D80A8BEB73B4541AFCFD48D19043A776D4C1B883643C54",
+                        "afterHash":  "59C00113A297E3D2421278A6D7410C7CCAE6040CB3EE616A0C1DDD685196FFC3",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\components\\Sidebar.jsx",
+                        "existed":  true,
+                        "beforeHash":  "DC88DBB0AE17570E20AF51296731D88021F4B9CEE490BD14456D456DA1A815A4",
+                        "afterHash":  "E0A0457EF523181D5B54AA4B74F5EFF655C5A0CADC2C66ED2ABAC15C17651BBC",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\pages\\auth\\LoginPage.jsx",
+                        "existed":  true,
+                        "beforeHash":  "1F1973589829B438E0511512823B0A4461089F03F6FABDE6786F713322625B5B",
+                        "afterHash":  "55D8E34FD9682637378DE3A89A3CDBB0048381D58A0504D0166F1D6AC94DAF20",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\pages\\dashboard\\HomePage.jsx",
+                        "existed":  true,
+                        "beforeHash":  "0BB477D3A7974B6547AA97B9EB6C33736B09C4C1C4DFEC48D631491AF4002D0E",
+                        "afterHash":  "7E6A34700C32E5909E187E56D71E40925C908DF43D17C69DE0D2D49DC0A098C8",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\services\\autoSyncApi.js",
+                        "existed":  true,
+                        "beforeHash":  "08163DBF245A0615862185682FE917F36BED999DC2E5CA80BE948481FCE1FFA4",
+                        "afterHash":  "5322214F81AB780BC7F5A3093EB11330762B958028E95373C433BA2E9EF7F8A3",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "backend\\src\\services\\moduleControlsService.js",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "8009DAC37688A0C3AC1CAEFC26C5D67E5D03D8AAF251357439B679945E23F9DB",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "backend\\src\\middleware\\moduleAccessMiddleware.js",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "C1CAEF325EE3F3B070B43D61913F5F5D69443D228E4244D18637E60603B9A630",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "backend\\src\\routes\\moduleControlsRoutes.js",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "4EF8578DDA1EE6F01CDE84F2FCABF7601658278ADE9A33FAC4BC1FE9C4CF43A1",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "backend\\src\\scripts\\HASH-OWNER-PASSWORD.cjs",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "2020F7237B562FD0A0EDC133060D90B92D70EAB4FB4A6C7C20D730E58976DEED",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\services\\moduleControlsApi.js",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "96D9B1B20CCEC1CBFC018A5B5498290B5DD018304947B38831DBA00F53550E18",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\context\\ModuleControlsContext.jsx",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "5D7D362196D2FDB55642E90589DD263DF0A0808CCB2F9741C220AF2FB0030742",
+                        "changed":  true
+                    },
+                    {
+                        "rel":  "frontend\\src\\pages\\private\\ModuleControlsPage.jsx",
+                        "existed":  false,
+                        "beforeHash":  null,
+                        "afterHash":  "F6A7FD97A6961A5310FC7578ED41BC7F21CCF25CC34D0B61D358B43730DD67F0",
+                        "changed":  true
+                    }
+                ],
+    "completedAt":  "2026-12-22T15:24:41.5236157+05:00"
+}

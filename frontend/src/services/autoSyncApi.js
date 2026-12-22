@@ -1,6 +1,7 @@
 import {
   syncTickets,
 } from "./ticketApi";
+import { DEFAULT_MODULES, fetchModuleControls } from "./moduleControlsApi";
 
 import {
   syncSatisfaction,
@@ -268,6 +269,8 @@ export async function syncAllDashboardModules({
   );
 
   activeSyncPromise = (async () => {
+    let enabledFlags = DEFAULT_MODULES;
+    try { const data = await fetchModuleControls(); enabledFlags = { ...DEFAULT_MODULES, ...data.modules }; } catch { /* API guards remain authoritative */ }
     const tasks = [
       {
         key: "tickets",
@@ -301,9 +304,10 @@ export async function syncAllDashboardModules({
       },
     ];
 
+    const enabledTasks = tasks.filter((task) => enabledFlags[task.key] !== false);
     const settled =
       await Promise.allSettled(
-        tasks.map((task) =>
+        enabledTasks.map((task) =>
           task.sync(),
         ),
       );
@@ -313,7 +317,7 @@ export async function syncAllDashboardModules({
     settled.forEach(
       (entry, index) => {
         const task =
-          tasks[index];
+          enabledTasks[index];
 
         if (
           entry.status ===
@@ -388,3 +392,4 @@ export async function syncAllDashboardModules({
     activeSyncPromise = null;
   }
 }
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

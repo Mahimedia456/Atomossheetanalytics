@@ -23,6 +23,8 @@ import {
 
 import AtomosLogo from "../components/AtomosLogo";
 import { useAuth } from "../context/AuthContext";
+import { useModuleControls } from "../context/ModuleControlsContext";
+import { moduleKeyForPath, safeLandingPath } from "../services/moduleControlsApi";
 import useDashboardAutoSync from "../hooks/useDashboardAutoSync";
 
 const defaultPages = [
@@ -268,6 +270,7 @@ export default function AppLayout({
 
   const adminUser =
     isAdminRole(user);
+  const { modules } = useModuleControls();
 
   const {
     syncing,
@@ -287,24 +290,20 @@ export default function AppLayout({
       ? pages
       : defaultPages;
 
-  const visiblePages =
-    useMemo(
-      () =>
-        sourcePages.filter(
-          (page) =>
-            !page.adminOnly ||
-            adminUser,
-        ),
-      [
-        sourcePages,
-        adminUser,
-      ],
-    );
+  const visiblePages = useMemo(() => {
+    const filtered = sourcePages.filter((page) => {
+      if (page.adminOnly && !adminUser) return false;
+      const key = moduleKeyForPath(page.path);
+      return !key || modules[key] !== false;
+    });
+    if (user?.role === "owner") {
+      filtered.push({ title: "Module Control", path: "/private/modules" });
+    }
+    return filtered;
+  }, [sourcePages, adminUser, modules, user?.role]);
 
-  const dashboardHomePath =
-    adminUser
-      ? "/"
-      : "/reports/tickets";
+  const dashboardHomePath = modules.home && adminUser && user?.role !== "owner"
+    ? "/" : safeLandingPath(modules, user);
 
   useEffect(() => {
     document.documentElement.dataset.theme =
@@ -447,8 +446,7 @@ export default function AppLayout({
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-zinc-500">
-                Tickets, Satisfaction, Global RMA,
-                Rush RMA and Social are being refreshed.
+                Enabled dashboard reports are being refreshed.
               </p>
             </div>
           </div>
@@ -466,3 +464,5 @@ export default function AppLayout({
     </div>
   );
 }
+
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

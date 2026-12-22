@@ -6,6 +6,7 @@ import {
 
 import AppLayout from "./layouts/AppLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ModuleControlsPage from "./pages/private/ModuleControlsPage";
 
 import { useAuth } from "./context/AuthContext";
 
@@ -93,6 +94,8 @@ export default function App() {
           }
         />
 
+        <Route path="/private/modules" element={<ModuleControlsPage />} />
+
         <Route
           path="/reports/tickets"
           element={
@@ -159,6 +162,7 @@ export default function App() {
         />
       </Route>
 
+      <Route path="/no-access" element={<div className="min-h-screen bg-black p-10 text-white"><h1 className="text-2xl font-bold">No modules currently available</h1><p className="mt-2 text-zinc-400">Contact the workspace owner.</p></div>} />
       <Route
         path="*"
         element={
@@ -171,3 +175,4 @@ export default function App() {
     </Routes>
   );
 }
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

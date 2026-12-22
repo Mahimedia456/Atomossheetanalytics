@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+import { useModuleControls } from "../context/ModuleControlsContext";
+import { moduleKeyForPath } from "../services/moduleControlsApi";
 
 const navItems = [
   {
@@ -60,10 +62,13 @@ const navItems = [
 
 export default function Sidebar() {
   const { user, hasPermission } = useAuth();
+  const { modules } = useModuleControls();
 
-  const visibleItems = navItems.filter((item) =>
-    hasPermission(item.permission)
-  );
+  const visibleItems = navItems.filter((item) => {
+    const key = moduleKeyForPath(item.path);
+    return hasPermission(item.permission) && (!key || modules[key] !== false);
+  });
+  if (user?.role === "owner") visibleItems.push({ label: "Module Control", path: "/private/modules", icon: Shield, permission: "controls:manage" });
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-slate-800 bg-[#050b14] lg:block">
@@ -128,3 +133,4 @@ export default function Sidebar() {
     </aside>
   );
 }
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

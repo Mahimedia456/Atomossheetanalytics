@@ -13,6 +13,9 @@ import rmaRoutes from "./routes/rmaRoutes.js";
 import satisfactionRoutes from "./routes/satisfactionRoutes.js";
 import socialRoutes from "./routes/socialRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
+import moduleControlsRoutes from "./routes/moduleControlsRoutes.js";
+import { requireModuleEnabled } from "./middleware/moduleAccessMiddleware.js";
+import { requireAuth, requirePermission } from "./middleware/authMiddleware.js";
 import featureRequestRoutes from "./routes/featureRequestRoutes.js";
 
 const app = express();
@@ -87,14 +90,15 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/tickets", ticketRoutes);
-app.use("/api/feature-requests", featureRequestRoutes);
-app.use("/api/satisfaction", satisfactionRoutes);
-app.use("/api/ai/satisfaction", aiSatisfactionRoutes);
-app.use("/api/rma", rmaRoutes);
-app.use("/api/social", socialRoutes);
-app.use("/api/global-rma", globalRmaRoutes);
-app.use("/api/agents", agentRoutes);
+app.use("/api/module-controls", moduleControlsRoutes);
+app.use("/api/tickets", requireModuleEnabled("tickets"), ticketRoutes);
+app.use("/api/feature-requests", requireModuleEnabled("featureRequests"), featureRequestRoutes);
+app.use("/api/satisfaction", requireModuleEnabled("satisfaction"), satisfactionRoutes);
+app.use("/api/ai/satisfaction", requireModuleEnabled("satisfaction"), aiSatisfactionRoutes);
+app.use("/api/rma", requireModuleEnabled("rushRma"), rmaRoutes);
+app.use("/api/social", requireModuleEnabled("social"), socialRoutes);
+app.use("/api/global-rma", requireModuleEnabled("globalRma"), globalRmaRoutes);
+app.use("/api/agents", requireModuleEnabled("agents"), requireAuth, requirePermission("agents:view"), agentRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
@@ -126,3 +130,4 @@ app.use((error, req, res, next) => {
 });
 
 export default app;
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

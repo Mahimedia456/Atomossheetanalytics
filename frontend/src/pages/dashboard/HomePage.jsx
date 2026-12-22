@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
+import { useModuleControls } from "../../context/ModuleControlsContext";
 
 import {
   AUTO_SYNC_COMPLETED_EVENT,
@@ -105,6 +106,7 @@ function formatSyncMessage(
 
 export default function HomePage() {
   const { user } = useAuth();
+  const { modules: moduleFlags } = useModuleControls();
 
   const [syncing, setSyncing] =
     useState(false);
@@ -281,7 +283,11 @@ export default function HomePage() {
       </section>
 
       <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-2">
-        {modules.map((item) => {
+        {modules.filter(item => {
+          const keys = { "Ticket Analytics":"tickets", "Satisfaction":"satisfaction", "Global RMA":"globalRma", "Rush RMA":"rushRma", "Social":"social", "Agent Performance":"agents", "Feature Requests":"featureRequests" };
+          const key = keys[item.title];
+          return !key || moduleFlags[key] !== false;
+        }).map((item) => {
           const Icon = item.icon;
 
           return (
@@ -307,3 +313,4 @@ export default function HomePage() {
     </div>
   );
 }
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

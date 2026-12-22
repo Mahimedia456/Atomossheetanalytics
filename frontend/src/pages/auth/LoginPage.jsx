@@ -12,7 +12,7 @@ const accounts = [
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
 
   const [email, setEmail] = useState("admin@atomos.com");
   const [password, setPassword] = useState("admin123");
@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  if (isAuthenticated) return <Navigate to={user?.role === "owner" ? "/private/modules" : "/"} replace />;
 
   async function submit(event) {
     event.preventDefault();
@@ -28,12 +28,12 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      await login({
+      const authenticatedUser = await login({
         email: email.trim(),
         password,
       });
 
-      navigate("/", { replace: true });
+      navigate(authenticatedUser?.role === "owner" ? "/private/modules" : "/", { replace: true });
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -65,7 +65,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="mt-2 text-xs leading-5 text-zinc-500">
-            Ticket, RMA and satisfaction dashboards.
+            Ticket, RMA and reporting dashboards.
           </p>
         </div>
 
@@ -167,3 +167,4 @@ export default function LoginPage() {
     </main>
   );
 }
+// ATOMOS_OWNER_MODULE_CONTROLS_V1

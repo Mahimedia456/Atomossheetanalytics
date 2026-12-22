@@ -1,69 +1,88 @@
-# ATOMOS Global RMA: Source Action + RMA Status + RMA Type
+# ATOMOS PRIVATE OWNER MODULE CONTROLS V1
 
-This is a **scoped additive patch** for the existing Atomos dashboard, designed to apply **after** the prior Feature Requests / HK+APAC integration but also tested against the original USA/EMEA-only baseline.
+This is a safe source patch, not a live deployment. The baseline `frontend.zip` and `backend.zip` were inspected. The installer patches the user's **current** files; it does not replace the whole report pages, Google Sheet integrations, charts, or PDF exporter.
 
-## Verified Google Sheet structure (22 Dec 2026)
-Source spreadsheet: `1AKGIxOir7zfGk4ipIcBu30WgzsvXGj_IHtUHF86EM4c`.
+## Behavior
 
-| Field | USA tab | EMEA tab | Mapping |
-|---|---|---|---|
-| Action | W | X | Exact text, no inferred categories |
-| RMA Status | AF | AF | Exact text, no processed/order inference |
-| RMA Type | R | S | Exact text (Regular, DTC, etc.) |
+Private owner account: `aamir@atomos.com`. Only the account role `owner` can access the private `/private/modules` screen and update module flags. The owner account **does not appear** as a login suggestion or as an option for normal Admin and Viewer users. After signing in as the owner, navigate directly to the private control screen.
 
-Actual populated values observed include `Replacement`, `Recieving Only`, `Send Direct replacement to him` for Action, `Completed` and multiple distinct `Pending ...` statuses for RMA Status, and `Regular`, `DTC`, `Trade In`, etc. for RMA Type. **Dropdown options are generated from the actual nonblank source values after sync**, not hardcoded.
+Modules:
+- Home
+- Tickets
+- Feature Requests
+- Global RMA
+- Rush RMA
+- Satisfaction
+- Agent Performance
+- Social
 
-**The above columns are read by header name**, so the USA/EMEA positional differences are safe. No cells in Google Sheets are changed.
+Initial flags: **Satisfaction OFF, Agent Performance OFF**, others ON. An owner can toggle flags later. Disabled modules disappear from the web header and sidebar and are blocked through direct report URLs and backend API endpoints, including Satisfaction AI. Auth and private control API always remain available.
 
-## Changes
-- `backend/src/services/globalRmaSheetService.js`: actionTaken remains exact source Action; rmaStatus uses actual USA/EMEA RMA Status; rmaType remains exact. Action, Status, Type chart datasets exclude empty values instead of inventing `Unknown` classes. Filter options are derived from actual values. Existing high-level replacement/repair totals remain calculated using the old categorization internally (without modifying the visible Action value).
-- `frontend/src/pages/reports/rma/GlobalRmaFilters.jsx`: adds **RMA Type** filter alongside existing Action Taken and RMA Status filters.
-- `frontend/src/pages/reports/rma/GlobalRmaPage.jsx`: wires RMA Type filter state and adds **RMA by Type** donut chart. Existing Action Taken and RMA by Status charts receive source-correct backend data.
+## Install on Windows
 
-**Explicitly outside scope:** Warranty Status, Rush RMA source tabs, existing PDF export, chart colors/tooltip styling, frontend tables, backend auth and `.env`.
-
-**Why Rush RMA is untouched:** its current source tabs `US RMA` and `EMEA RMA` have Month/Product/stock movement columns, not Action, RMA Status, or RMA Type. Do not invent those values or mix the Global RMA records into Rush RMA.
-
-HK/APAC do not have the exact `RMA Status` and `RMA Type` source fields requested for USA/EMEA, so they do not contribute synthetic values to those charts. Warranty Status mapping will be handled separately in the next batch.
-
-## Installation (Windows)
-Extract the ZIP **directly into** `E:\atomos-zendesk-analytics` (the folder containing both `backend` and `frontend`).
+1. Back up your project/repository as usual.
+2. Extract the ZIP to `E:\atomos-zendesk-analytics` (the folder containing `frontend` and `backend`).
+3. Run:
 
 ```powershell
 cd E:\atomos-zendesk-analytics
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\APPLY-RMA-ACTION-STATUS-TYPE.ps1
+.\RUN-OWNER-MODULE-CONTROLS.ps1
 ```
 
-Or bypass PowerShell wrappers:
+The installer backs up all source files it touches under `MODULE-CONTROLS-BACKUPS/<timestamp-id>/`, stages the edit in TEMP, checks backend syntax, then runs the frontend build **to a temporary output directory**. If validation fails, original files are restored. Existing `frontend/dist` is not touched.
+
+## Owner account setup (required)
+
+**For safety, the password supplied in chat is NOT written to the ZIP or JS source.** The backend has no user database; accounts are configured with backend environment variables. After successfully applying the patch:
 
 ```powershell
-node .\INSTALL-RMA-ACTION-STATUS-TYPE.cjs
+.\SETUP-OWNER-PASSWORD.ps1
 ```
 
-The installer makes a SHA256 snapshot under `.atomos-rma-action-backups/<id>/`, applies to isolated copies, runs synthetic source-data assertions, commits only three files, and verifies the project with an **isolated Vite build** (not `frontend/dist`). If build/check fails, it automatically restores the backed-up source files and verifies SHA256.
+Enter your chosen private owner password into the hidden prompt. The script prints a bcrypt hash. Configure the following backend environment variables in Vercel's **atomos-reporting backend project**, and in your local `backend/.env` for local testing:
 
-It does **not** deploy to production. After PASS, run your ordinary backend deployment and frontend build/push, then Sync Global RMA to refresh the backend cache.
+```env
+OWNER_EMAIL=aamir@atomos.com
+OWNER_PASSWORD_HASH=<bcrypt-hash-from-setup-script>
+```
 
-## Rollback
+Do not put the plaintext password in a frontend .env, Git, a zip file, or a PowerShell command history. Existing `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `VIEWER_EMAIL`, `VIEWER_PASSWORD` and `JWT_SECRET` stay unchanged.
+
+### Persistent module settings on Vercel (required for enabling/disabling)
+
+Vercel functions do not retain local JSON files or in-memory variables across requests. Connect an **Upstash Redis REST** database to the backend and set these two backend environment variables:
+
+```env
+UPSTASH_REDIS_REST_URL=https://your-redis-rest-url
+UPSTASH_REDIS_REST_TOKEN=<secret-token>
+```
+
+The module control service uses Upstash REST `GET`/`SET`, without adding npm packages. The flags persist across Vercel instances and redeploys. Without Redis on production, all modules still load using the safe defaults, so **Satisfaction and Agents remain hidden**, but the owner cannot change the toggles until Redis is configured. Local development uses `backend/.atomos-module-controls.local.json` instead. Do not commit this JSON file.
+
+Deploy the backend and frontend only after testing. Restart/redeploy the backend after changing its env variables. Log in with the owner account at the usual login page; no separate public account-picker appears.
+
+## Manual rollback
 
 ```powershell
-cd E:\atomos-zendesk-analytics
-.\ROLLBACK-RMA-ACTION-STATUS-TYPE.ps1
+.\ROLLBACK-OWNER-MODULE-CONTROLS.ps1
 ```
 
-Or:
+It restores the latest successful backup after checking SHA256 hashes. It will refuse to overwrite newer source edits unless the `-Force` flag is intentionally passed (after manually preserving those edits).
+
+## Optional Android/mobile navigation update
+
+The backend API lock applies to mobile immediately after deployment, but **already-built Android APKs cannot change their tab bar code remotely**. To hide Satisfaction and other disabled tabs on the mobile app UI, optionally run:
 
 ```powershell
-node .\ROLLBACK-RMA-ACTION-STATUS-TYPE.cjs
+.\APPLY-OWNER-MOBILE-TABS.ps1
 ```
 
-This restores the latest successful snapshot, **but refuses to overwrite files subsequently edited**. You may provide a specific snapshot ID when needed. `--force` is available in the Node rollback CLI only after separately backing up newer edits.
+This updates only `apps/mobile/app/(tabs)/_layout.tsx`, backs it up, and runs TypeScript verification. You must **rebuild and install a new APK** for the new navigation to appear. Agent Performance was already hidden in mobile. The private owner controls page remains web-only.
 
-## Tests run before delivery
-- Live Google Sheet metadata and USA/EMEA header reads: PASS.
-- Source normalization, filters, and action/status/type analytics assertions: PASS on original baseline and HK/APAC-integrated simulation.
-- JSX parser checks: PASS on both variations.
-- Idempotent source patch: PASS.
-- Node installer backup, reapply, and rollback tested against isolated source with a mock build command: PASS.
-- Actual local Windows PowerShell run, real Vite production build, and remote production sync: **NOT yet verified**.
+## Validation and safety
+
+- Existing Google Sheets, frontend report charts, RMA filters, PDF export utility, and account passwords are not changed by this patch.
+- The private control screen never appears for non-owner accounts. Even a manually-entered owner URL is rejected by client and backend.
+- Backend module middleware rejects disabled API endpoints with 404, independent of frontend visibility.
+- Source syntax and local module storage checks were run against the supplied baseline. The actual Windows/Vite build and production deployment must be verified on the user's current project.
