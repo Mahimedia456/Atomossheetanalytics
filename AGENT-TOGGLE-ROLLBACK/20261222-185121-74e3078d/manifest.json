@@ -1,0 +1,17 @@
+﻿{
+    "id":  "20261222-185121-74e3078d",
+    "status":  "PASS",
+    "files":  [
+                  {
+                      "path":  "frontend/src/layouts/AppLayout.jsx",
+                      "originalSha256":  "59C00113A297E3D2421278A6D7410C7CCAE6040CB3EE616A0C1DDD685196FFC3",
+                      "appliedSha256":  "3BCB7AD287A70F6D141D55F8BB9BCC65A4E62AF4F302415785B5158C6267CAE8"
+                  },
+                  {
+                      "path":  "frontend/src/App.jsx",
+                      "originalSha256":  "801AFBA0B1D577F42D078206C42DBB841FD05FF16729D6E3CE4384B83273CB43",
+                      "appliedSha256":  "44452E8D945464D8C7BF63040AA442F79CBC179417A234A39FBFEFE3BBB761F3"
+                  }
+              ],
+    "createdAt":  "2026-12-22T18:51:31.6136852+05:00"
+}

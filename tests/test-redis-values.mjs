@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const base=process.argv[2];
+if(!base)throw Error('Provide patched fixture/project root');
+process.env.KV_REST_API_URL='https://redis.example.test';
+process.env.KV_REST_API_TOKEN='test-value-do-not-use';
+const state=new Map();
+let calls=0;
+global.fetch=async (_url,options) => {
+  assert.equal(options.headers.Authorization,'Bearer test-value-do-not-use');
+  const command=JSON.parse(options.body);calls++;
+  let result=null;
+  if(command[0]==='HGETALL')result=Array.from(state.entries()).flat();
+  else if(command[0]==='HSET'){
+    state.set(command[2],command[3]);result=1;
+  }else throw Error('Unexpected command '+command[0]);
+  return {ok:true,json:async()=>({result})};
+};
+const mod=await import(pathToFileURL(path.join(base,'backend/src/services/chartValueSettingsService.js')).href+'?test='+Date.now());
+assert.equal(mod.chartValueStorageReady(),true);
+assert.deepEqual(await mod.readChartValueLimits(),{});
+const key='globalRma::RMA by Status';
+let limits=await mod.saveChartValueLimit(key,'50');
+assert.equal(limits[key],'50');
+limits=await mod.saveChartValueLimit('tickets::Product-wise Tickets','all');
+assert.equal(limits[key],'50');
+assert.equal(limits['tickets::Product-wise Tickets'],'all');
+limits=await mod.saveChartValueLimit(key,'default');
+assert.equal(limits[key],'default');
+await assert.rejects(()=>mod.saveChartValueLimit('globalRma::RMA by Type','12'),/Invalid chart/);
+await assert.rejects(()=>mod.saveChartValueLimit('__proto__','all'),/Invalid chart/);
+assert.ok(calls >= 7);
+console.log('ATOMOS_OWNER_SETTINGS_REDIS_HSET_HGETALL_TEST_PASS');

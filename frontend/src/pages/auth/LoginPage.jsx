@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (isAuthenticated) return <Navigate to={user?.role === "owner" ? "/private/modules" : "/"} replace />;
+  if (isAuthenticated) return <Navigate to={user?.role === "owner" ? "/private/settings?tab=modules" : "/"} replace />;
 
   async function submit(event) {
     event.preventDefault();
@@ -33,7 +33,7 @@ export default function LoginPage() {
         password,
       });
 
-      navigate(authenticatedUser?.role === "owner" ? "/private/modules" : "/", { replace: true });
+      navigate(authenticatedUser?.role === "owner" ? "/private/settings?tab=modules" : "/", { replace: true });
     } catch (err) {
       setError(
         err?.response?.data?.message ||

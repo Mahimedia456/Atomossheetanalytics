@@ -1,0 +1,79 @@
+{
+  "patch": "ATOMOS_PRIVATE_CHART_CONTROL_V1",
+  "createdAt": "2026-12-23T08:35:03.804Z",
+  "status": "success",
+  "files": [
+    {
+      "path": "backend/src/index.js",
+      "existed": true,
+      "beforeSha256": "e26878891b4da396756219207b8f7245f18ac964e0cc8aa66bd95ce8292cdbb8",
+      "afterSha256": "9b066ef25bbd4cceccf051eebbfd44bef8b76cb9a071f00c99d1ec24a5284c4b"
+    },
+    {
+      "path": "frontend/src/main.jsx",
+      "existed": true,
+      "beforeSha256": "f1257b7efffd40872f54f3a0de11030188e514dd74201f279e880625cfc4a677",
+      "afterSha256": "70c8e74a1e05a7b11068802b152feecbb356b9ab2ad13bf37865881db295115e"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "existed": true,
+      "beforeSha256": "44452e8d945464d8c7bf63040aa442f79cbc179417a234a39fbfefe3bbb761f3",
+      "afterSha256": "63da390d3c7343aff8c7ac9ed8bf4525e7e1a1340321275f4ed88f0805f3b5f3"
+    },
+    {
+      "path": "frontend/src/layouts/AppLayout.jsx",
+      "existed": true,
+      "beforeSha256": "3bcb7ad287a70f6d141d55f8bb9bcc65a4e62af4f302415785b5158c6267cae8",
+      "afterSha256": "4b929e0ae0e01c9c9a26b8d1c200c296f902265b56443d102e2e638944927325"
+    },
+    {
+      "path": "frontend/src/components/ChartCard.jsx",
+      "existed": true,
+      "beforeSha256": "6113c3c7796bc0d945830aaf217c89ccac56ec021eb80158cc0f9ba646a4883d",
+      "afterSha256": "28fc1f8581d92f148bd468ca1adca846b6f8c0aca5e0db40e875e9536160e77d"
+    },
+    {
+      "path": "backend/src/services/chartSettingsService.js",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "2ff2d7fb8b763af2640c13758475237e1c15c2ad120101ae4e46a552df9671fb"
+    },
+    {
+      "path": "backend/src/routes/chartSettingsRoutes.js",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "d9025785f0b24de35ffdc78e6a9e14bc4125aca6ee07d3e8c1e29bb6884f416b"
+    },
+    {
+      "path": "frontend/src/services/chartSettingsCatalog.js",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "05d6a78d55f7ad537644f00b0d344d204f5307b7c2e9e4a71ebf77f1b4cbc4b0"
+    },
+    {
+      "path": "frontend/src/services/chartSettingsApi.js",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "a16ed865d4647d56954dbbd21b02f96f4372f315fd6fa5c23fbe54622e9dbf83"
+    },
+    {
+      "path": "frontend/src/context/ChartSettingsContext.jsx",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "bdeba5fa4f5c7332c54f4604e2ae3b379bba93a250bf2bee97f2cbcd6bca50c2"
+    },
+    {
+      "path": "frontend/src/components/SelectedChart.jsx",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "c99f067f8bcba7985f49a478263883fa83cf987e3f9ce27937c381d53cbec60d"
+    },
+    {
+      "path": "frontend/src/pages/private/ChartSettingsPage.jsx",
+      "existed": false,
+      "beforeSha256": null,
+      "afterSha256": "f4a3fdc548620a64f74596898fbe751815d7d41f78d505f446709f28bc6a9dae"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "name": "2026-12-23T09-09-32-504Z-52cbc9ba",
+  "patch": "ATOMOS_OWNER_SETTINGS_3TABS_V1",
+  "createdAt": "2026-12-23T09:09:32.523Z",
+  "status": "success",
+  "files": [
+    {
+      "path": "backend/src/routes/chartSettingsRoutes.js",
+      "originalExists": true,
+      "beforeSha256": "d9025785f0b24de35ffdc78e6a9e14bc4125aca6ee07d3e8c1e29bb6884f416b",
+      "afterSha256": "d18e60ed1ef8daf848918f4705e6273f014b211a3b641ea3c4e4c2c683b56490"
+    },
+    {
+      "path": "backend/src/services/chartValueSettingsService.js",
+      "originalExists": false,
+      "beforeSha256": null,
+      "afterSha256": "2d0de1dffe90b15ff6ff9715a36d46c7a4206f8ac1ad93fd2234fa4920b8cb72"
+    },
+    {
+      "path": "frontend/src/services/chartValueSettingsApi.js",
+      "originalExists": false,
+      "beforeSha256": null,
+      "afterSha256": "795bb8b788b3bbc596cd0460eabae5969057ca8122c575b66c09b53757ab99ea"
+    },
+    {
+      "path": "frontend/src/context/ChartSettingsContext.jsx",
+      "originalExists": true,
+      "beforeSha256": "bdeba5fa4f5c7332c54f4604e2ae3b379bba93a250bf2bee97f2cbcd6bca50c2",
+      "afterSha256": "9022410dceda55c18da2dd79ce1daba26f320a7801d2d087f0060f86d1229600"
+    },
+    {
+      "path": "frontend/src/components/ChartCard.jsx",
+      "originalExists": true,
+      "beforeSha256": "80186885695a4222448b88f498be26890f838ce9eba4c2254ef614bfd0f8cd11",
+      "afterSha256": "4fd90dea6128a74d4c2f09daa0594a926362d132873f31497dd62e5a71264067"
+    },
+    {
+      "path": "frontend/src/components/SelectedChart.jsx",
+      "originalExists": true,
+      "beforeSha256": "3157aab99a40eee4681d4fcf04f223e866798b70fe66267e793bf71c0e9f4a72",
+      "afterSha256": "3157aab99a40eee4681d4fcf04f223e866798b70fe66267e793bf71c0e9f4a72"
+    },
+    {
+      "path": "frontend/src/pages/reports/rma/GlobalRmaPage.jsx",
+      "originalExists": true,
+      "beforeSha256": "4ac61f6003390dd4b612a45c37b7cd36a77e8b3b29b7ba4de8c9b21d7d05560e",
+      "afterSha256": "4ac61f6003390dd4b612a45c37b7cd36a77e8b3b29b7ba4de8c9b21d7d05560e"
+    },
+    {
+      "path": "frontend/src/pages/private/OwnerSettingsPage.jsx",
+      "originalExists": false,
+      "beforeSha256": null,
+      "afterSha256": "96903e24c28883af1e810c61b20e96eaaaf6b8ef409d57143631ef39a3f487c5"
+    },
+    {
+      "path": "frontend/src/pages/private/ValueSettingsPage.jsx",
+      "originalExists": false,
+      "beforeSha256": null,
+      "afterSha256": "9373aa363f4896e5a02f0516dda622563b414660d4b8cee7135bb8f42981cab5"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "originalExists": true,
+      "beforeSha256": "63da390d3c7343aff8c7ac9ed8bf4525e7e1a1340321275f4ed88f0805f3b5f3",
+      "afterSha256": "7993d075d8ee70bbc594465d5aece8341c08c4c9da98cf5993d0e9b2def9672e"
+    },
+    {
+      "path": "frontend/src/layouts/AppLayout.jsx",
+      "originalExists": true,
+      "beforeSha256": "4b929e0ae0e01c9c9a26b8d1c200c296f902265b56443d102e2e638944927325",
+      "afterSha256": "7cdc1a3fdca5540d21fb938241556b7486451337d0ad522b62da26008e3cd3c4"
+    },
+    {
+      "path": "frontend/src/pages/auth/LoginPage.jsx",
+      "originalExists": true,
+      "beforeSha256": "55d8e34fd9682637378de3a89a3cdbb0048381d58a0504d0166f1d6ac94daf20",
+      "afterSha256": "0443b43a5d4b5312b7db264ff83d4fb3b2b76f8e203119673a48abdaa71df8c9"
+    },
+    {
+      "path": "frontend/src/services/moduleControlsApi.js",
+      "originalExists": true,
+      "beforeSha256": "96d9b1b20ccec1cbfc018a5b5498290b5dd018304947b38831dba00f53550e18",
+      "afterSha256": "94b97f55885300c58705b4f78a23b2998fac47ef2edb783340c29f5bf60bb4a5"
+    }
+  ],
+  "completedAt": "2026-12-23T09:09:39.553Z"
+}

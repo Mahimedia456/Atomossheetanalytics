@@ -1,88 +1,99 @@
-# ATOMOS PRIVATE OWNER MODULE CONTROLS V1
+# Atomos Owner Settings, 3 tabs: Modules, Charts, Values
 
-This is a safe source patch, not a live deployment. The baseline `frontend.zip` and `backend.zip` were inspected. The installer patches the user's **current** files; it does not replace the whole report pages, Google Sheet integrations, charts, or PDF exporter.
+Release: `ATOMOS_OWNER_SETTINGS_3TABS_V1`
 
-## Behavior
+## What changes
 
-Private owner account: `aamir@atomos.com`. Only the account role `owner` can access the private `/private/modules` screen and update module flags. The owner account **does not appear** as a login suggestion or as an option for normal Admin and Viewer users. After signing in as the owner, navigate directly to the private control screen.
+- Owner account's header now contains a single **Settings** link instead of separate Module Control and Chart Settings links.
+- `/private/settings` has **Modules**, **Charts**, and **Values** tabs. Only `role=owner` may open them.
+- The owner login opens `/private/settings?tab=modules`.
+- Old `/private/modules` and `/private/charts` URLs redirect to their new tabs; existing controls are reused, not recreated.
+- **Values** provides **Page Default**, **Top 10**, **Top 25**, **Top 50**, and **All Values** for each chart in the existing chart catalog, grouped by dashboard page. Values save to Redis. Only the owner may issue PUT requests.
+- All logged-in users read the active value limits, refreshing on login, browser focus, and every 15 seconds. The Settings menu is hidden for regular Admin/Viewer accounts.
+- When a value override is active, its report's Top dropdown is hidden from normal users; original page behavior is restored with Page Default.
+- For report cards that already have a Top dropdown, the owner setting drives the existing `onLimitChange` state, preserving page chart data and full All values. For cards without their own limiter, Recharts input datasets are sliced in the shared ChartCard wrapper.
+- Also includes the previously requested direct source bindings for Global RMA Status and RMA Type (plus the improved V2 chart selector adapter if V1 is still installed). Horizontal bars display white numerical values.
 
-Modules:
-- Home
-- Tickets
-- Feature Requests
-- Global RMA
-- Rush RMA
-- Satisfaction
-- Agent Performance
-- Social
+## Project scope
 
-Initial flags: **Satisfaction OFF, Agent Performance OFF**, others ON. An owner can toggle flags later. Disabled modules disappear from the web header and sidebar and are blocked through direct report URLs and backend API endpoints, including Satisfaction AI. Auth and private control API always remain available.
+**Frontend files changed:**
+- `src/context/ChartSettingsContext.jsx`
+- `src/components/ChartCard.jsx`
+- `src/components/SelectedChart.jsx` (only if V2 chart adapter is not installed)
+- `src/pages/reports/rma/GlobalRmaPage.jsx` (only missing direct bindings)
+- `src/App.jsx`
+- `src/layouts/AppLayout.jsx`
+- `src/pages/auth/LoginPage.jsx`
+- `src/services/moduleControlsApi.js`
 
-## Install on Windows
+**Frontend files added:**
+- `src/services/chartValueSettingsApi.js`
+- `src/pages/private/OwnerSettingsPage.jsx`
+- `src/pages/private/ValueSettingsPage.jsx`
 
-1. Back up your project/repository as usual.
-2. Extract the ZIP to `E:\atomos-zendesk-analytics` (the folder containing `frontend` and `backend`).
-3. Run:
+**Backend files changed:**
+- `src/routes/chartSettingsRoutes.js`
+
+**Backend files added:**
+- `src/services/chartValueSettingsService.js`
+
+The installer does NOT modify the Google Sheet, report backend logic, existing data, .env files, or the existing frontend/dist build output. The chart limits are in a separate Redis hash key: `atomos:private-chart-values:v1`.
+
+## Install
+
+Extract the ZIP in the existing project root, for example `E:\Projects\atomos-zendesk-analytics`.
 
 ```powershell
-cd E:\atomos-zendesk-analytics
+$zip = "$env:USERPROFILE\Downloads\ATOMOS_OWNER_SETTINGS_3TABS_V1_SAFE.zip"
+Expand-Archive -LiteralPath $zip -DestinationPath "E:\Projects\atomos-zendesk-analytics" -Force
+cd E:\Projects\atomos-zendesk-analytics
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\RUN-OWNER-MODULE-CONTROLS.ps1
+.\APPLY-OWNER-SETTINGS-3TABS.ps1
 ```
 
-The installer backs up all source files it touches under `MODULE-CONTROLS-BACKUPS/<timestamp-id>/`, stages the edit in TEMP, checks backend syntax, then runs the frontend build **to a temporary output directory**. If validation fails, original files are restored. Existing `frontend/dist` is not touched.
+This must print `ATOMOS_OWNER_SETTINGS_3TABS_BUILD_PASS` after verification.
 
-## Owner account setup (required)
+If the frontend packages are not installed, run `npm install` in the `frontend` folder first. The installer intentionally does not force upgrade any dependencies.
 
-**For safety, the password supplied in chat is NOT written to the ZIP or JS source.** The backend has no user database; accounts are configured with backend environment variables. After successfully applying the patch:
+## Push (only after PASS)
 
 ```powershell
-.\SETUP-OWNER-PASSWORD.ps1
+cd E:\Projects\atomos-zendesk-analytics
+git add backend/src/routes/chartSettingsRoutes.js backend/src/services/chartValueSettingsService.js frontend/src
+# Check the staged list before committing:
+git diff --cached --stat
+git commit -m "feat: owner-only unified settings with persisted chart value limits"
+git push origin main
 ```
 
-Enter your chosen private owner password into the hidden prompt. The script prints a bcrypt hash. Configure the following backend environment variables in Vercel's **atomos-reporting backend project**, and in your local `backend/.env` for local testing:
+Vercel should rebuild both existing backend (`atomos-reporting`) and frontend (`atomosreporting`) projects from the pushed commit. Verify both are READY.
 
-```env
-OWNER_EMAIL=aamir@atomos.com
-OWNER_PASSWORD_HASH=<bcrypt-hash-from-setup-script>
-```
+## Live checks
 
-Do not put the plaintext password in a frontend .env, Git, a zip file, or a PowerShell command history. Existing `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `VIEWER_EMAIL`, `VIEWER_PASSWORD` and `JWT_SECRET` stay unchanged.
+1. Owner logs into `https://reportatomos.mahimediasolutions.com`, sees **Settings** in the header, opens `https://reportatomos.mahimediasolutions.com/private/settings`.
+2. **Modules** tab can toggle Agent Performance, Satisfaction, etc. (the existing Redis-backed implementation).
+3. **Charts** tab can switch the Global RMA Status and Type between Horizontal, Vertical, Pie, etc.
+4. **Values** tab: set Global RMA `RMA by Status` to Top 25, then `All Values`. Confirm report shows the selected number of bars, without a public dropdown. Change to Page Default to restore the report's normal dropdown.
+5. Check another chart on a second report page. Refresh both browser sessions to verify persistence.
+6. Admin/Viewer users see the chart result but **no Settings** header item; entering `/private/settings` is blocked by the owner-only page.
+7. `GET /api/chart-settings/values` is authenticated. `PUT /api/chart-settings/values` requires owner role via existing `requirePrivateOwner` middleware.
 
-### Persistent module settings on Vercel (required for enabling/disabling)
+Upstash is already connected on your Vercel backend, so no new environment variables should be needed.
 
-Vercel functions do not retain local JSON files or in-memory variables across requests. Connect an **Upstash Redis REST** database to the backend and set these two backend environment variables:
-
-```env
-UPSTASH_REDIS_REST_URL=https://your-redis-rest-url
-UPSTASH_REDIS_REST_TOKEN=<secret-token>
-```
-
-The module control service uses Upstash REST `GET`/`SET`, without adding npm packages. The flags persist across Vercel instances and redeploys. Without Redis on production, all modules still load using the safe defaults, so **Satisfaction and Agents remain hidden**, but the owner cannot change the toggles until Redis is configured. Local development uses `backend/.atomos-module-controls.local.json` instead. Do not commit this JSON file.
-
-Deploy the backend and frontend only after testing. Restart/redeploy the backend after changing its env variables. Log in with the owner account at the usual login page; no separate public account-picker appears.
-
-## Manual rollback
+## Rollback
 
 ```powershell
-.\ROLLBACK-OWNER-MODULE-CONTROLS.ps1
+cd E:\Projects\atomos-zendesk-analytics
+.\ROLLBACK-OWNER-SETTINGS-3TABS.ps1
 ```
 
-It restores the latest successful backup after checking SHA256 hashes. It will refuse to overwrite newer source edits unless the `-Force` flag is intentionally passed (after manually preserving those edits).
+The latest successful backup is selected by default. If files were manually edited after apply, the rollback refuses to overwrite them unless `-Force` is explicitly provided, so back up those edits first. The original versions of all affected files are saved under `ATOMOS-OWNER-SETTINGS-BACKUPS/<timestamp-id>` with SHA256 hashes. On an apply/build failure, the installer automatically restores the original files, including removing files which did not previously exist.
 
-## Optional Android/mobile navigation update
+## Validation disclosure
 
-The backend API lock applies to mobile immediately after deployment, but **already-built Android APKs cannot change their tab bar code remotely**. To hide Satisfaction and other disabled tabs on the mobile app UI, optionally run:
+- Node backend syntax and TS-based JSX parsing: PASSED in an isolated project fixture.
+- Redis mock persistence tests for Top 10 / 25 / 50 / All, resets and atomic HSET: PASSED.
+- Reapply and rollback (including newly created files): PASSED.
+- Full project Vite production build on user's Windows installation, authenticated browser test, and live production deployment are **not yet verified** and must be checked when applying/pushing.
 
-```powershell
-.\APPLY-OWNER-MOBILE-TABS.ps1
-```
-
-This updates only `apps/mobile/app/(tabs)/_layout.tsx`, backs it up, and runs TypeScript verification. You must **rebuild and install a new APK** for the new navigation to appear. Agent Performance was already hidden in mobile. The private owner controls page remains web-only.
-
-## Validation and safety
-
-- Existing Google Sheets, frontend report charts, RMA filters, PDF export utility, and account passwords are not changed by this patch.
-- The private control screen never appears for non-owner accounts. Even a manually-entered owner URL is rejected by client and backend.
-- Backend module middleware rejects disabled API endpoints with 404, independent of frontend visibility.
-- Source syntax and local module storage checks were run against the supplied baseline. The actual Windows/Vite build and production deployment must be verified on the user's current project.
+Never commit backup directories, local secrets, `.env`, Redis token, or generated `dist` accidentally. `.gitignore`/staging should exclude them.

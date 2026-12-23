@@ -303,8 +303,7 @@ export default function AppLayout({
       return !key || modules[key] !== false;
     });
     if (user?.role === "owner") {
-      filtered.push({ title: "Module Control", path: "/private/modules" });
-      filtered.push({ title: "Chart Settings", path: "/private/charts" });
+      filtered.push({ title: "Settings", path: "/private/settings" });
     }
     return filtered;
   }, [sourcePages, adminUser, modules, user?.role, user?.permissions]);

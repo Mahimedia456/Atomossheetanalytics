@@ -8,6 +8,7 @@ import AppLayout from "./layouts/AppLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ModuleControlsPage from "./pages/private/ModuleControlsPage";
 import ChartSettingsPage from "./pages/private/ChartSettingsPage";
+import OwnerSettingsPage from "./pages/private/OwnerSettingsPage";
 
 import { useAuth } from "./context/AuthContext";
 
@@ -95,8 +96,9 @@ export default function App() {
           }
         />
 
-        <Route path="/private/modules" element={<ModuleControlsPage />} />
-        <Route path="/private/charts" element={<ChartSettingsPage />} />
+        <Route path="/private/modules" element={<Navigate to="/private/settings?tab=modules" replace />} />
+        <Route path="/private/charts" element={<Navigate to="/private/settings?tab=charts" replace />} />
+        <Route path="/private/settings" element={<OwnerSettingsPage />} />
 
         <Route
           path="/reports/tickets"

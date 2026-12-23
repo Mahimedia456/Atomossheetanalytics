@@ -1,0 +1,24 @@
+{
+  "patch": "ATOMOS_CHART_WIRING_V2",
+  "name": "2026-12-23T08-52-57-047Z-9ba50b",
+  "createdAt": "2026-12-23T08:52:57.066Z",
+  "status": "success",
+  "files": [
+    {
+      "path": "frontend/src/components/SelectedChart.jsx",
+      "beforeSha256": "c99f067f8bcba7985f49a478263883fa83cf987e3f9ce27937c381d53cbec60d",
+      "afterSha256": "3157aab99a40eee4681d4fcf04f223e866798b70fe66267e793bf71c0e9f4a72"
+    },
+    {
+      "path": "frontend/src/components/ChartCard.jsx",
+      "beforeSha256": "28fc1f8581d92f148bd468ca1adca846b6f8c0aca5e0db40e875e9536160e77d",
+      "afterSha256": "80186885695a4222448b88f498be26890f838ce9eba4c2254ef614bfd0f8cd11"
+    },
+    {
+      "path": "frontend/src/pages/reports/rma/GlobalRmaPage.jsx",
+      "beforeSha256": "c8ce8e25322b9bfa5a6af236073ed11376cb1dfdc0228dc5e887dee6f0be0a4c",
+      "afterSha256": "4ac61f6003390dd4b612a45c37b7cd36a77e8b3b29b7ba4de8c9b21d7d05560e"
+    }
+  ],
+  "completedAt": "2026-12-23T08:53:06.687Z"
+}

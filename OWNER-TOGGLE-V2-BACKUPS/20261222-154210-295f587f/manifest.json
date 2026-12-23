@@ -1,0 +1,10 @@
+﻿{
+    "version":  "ATOMOS_OWNER_TOGGLE_SWITCH_V2",
+    "createdAt":  "2026-12-22T15:42:10.3832677+05:00",
+    "status":  "success",
+    "beforeHash":  "F6A7FD97A6961A5310FC7578ED41BC7F21CCF25CC34D0B61D358B43730DD67F0",
+    "afterHash":  "F8F7B646546762986703ECED1722B789964D10819E9237BAF7EF36148CB91C4B",
+    "relativePath":  "frontend\\src\\pages\\private\\ModuleControlsPage.jsx",
+    "backupName":  "20261222-154210-295f587f",
+    "completedAt":  "2026-12-22T15:42:23.1963016+05:00"
+}

@@ -33,7 +33,7 @@ export function moduleKeyForPath(pathname = "") {
   return null;
 }
 export function safeLandingPath(modules, user) {
-  if (user?.role === "owner") return "/private/modules";
+  if (user?.role === "owner") return "/private/settings?tab=modules";
   const paths = [
     ["home", "/", "dashboard:view"],
     ["tickets", "/reports/tickets", "tickets:view"],
