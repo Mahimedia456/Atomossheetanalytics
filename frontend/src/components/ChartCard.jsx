@@ -26,6 +26,7 @@ export default function ChartCard({
   title,
   subtitle = "",
   children,
+  data: chartSourceData,
   limit = "10",
   onLimitChange,
   showLimit = true,
@@ -39,8 +40,10 @@ export default function ChartCard({
   const report = chartReportFromPath(location.pathname);
   const key = chartKey(report,title);
   const selectedMode = key ? (charts[key] || 'original') : 'original';
-  const count = selectedMode === 'horizontal' ? chartData(children)?.rows?.length || 0 : 0;
-  const actualHeight = count ? Math.max(height, count * 47 + 85) : height;
+  const meta = selectedMode === 'horizontal' ? chartData(children, chartSourceData) : null;
+  const count = meta?.rows?.length || 0;
+  const seriesCount = meta?.series?.length || 1;
+  const actualHeight = count ? Math.max(height, count * (seriesCount > 1 ? 32 * seriesCount + 18 : 47) + 85) : height;
   const overflowClassName =
     contentOverflow === "auto"
       ? "overflow-auto"
@@ -103,8 +106,9 @@ export default function ChartCard({
           height: `${actualHeight}px`,
         }}
       >
-        {selectedMode === 'original' ? children : <SelectedChart mode={selectedMode}>{children}</SelectedChart>}
+        {selectedMode === 'original' ? children : <SelectedChart key={selectedMode} mode={selectedMode} data={chartSourceData}>{children}</SelectedChart>}
       </div>
     </section>
   );
 }
+// ATOMOS_CHART_DATA_WIRING_V2

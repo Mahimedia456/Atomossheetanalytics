@@ -1550,6 +1550,7 @@ export default function GlobalRmaPage() {
 
         <ChartCard
           title="RMA by Status"
+          data={rmaStatusRows}
           subtitle="Atomos products grouped by current RMA status"
           limit={chartLimits.rmaStatus}
           onLimitChange={(value) =>
@@ -1660,6 +1661,7 @@ export default function GlobalRmaPage() {
         {/* ATOMOS_RMA_ACTION_STATUS_TYPE_20261222: exact source RMA Type distribution */}
         <ChartCard
           title="RMA by Type"
+          data={rmaTypeRows}
           subtitle="RMA Type values directly from USA and EMEA: Regular, DTC and other sheet options"
           limit={chartLimits.rmaType}
           onLimitChange={(value) => updateChartLimit("rmaType", value)}
@@ -2495,3 +2497,4 @@ export default function GlobalRmaPage() {
 </>
   );
 }
+// ATOMOS_CHART_DATA_WIRING_V2
