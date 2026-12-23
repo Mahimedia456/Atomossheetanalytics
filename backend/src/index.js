@@ -14,6 +14,7 @@ import satisfactionRoutes from "./routes/satisfactionRoutes.js";
 import socialRoutes from "./routes/socialRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import moduleControlsRoutes from "./routes/moduleControlsRoutes.js";
+import chartSettingsRoutes from "./routes/chartSettingsRoutes.js";
 import { requireModuleEnabled } from "./middleware/moduleAccessMiddleware.js";
 import { requireAuth, requirePermission } from "./middleware/authMiddleware.js";
 import featureRequestRoutes from "./routes/featureRequestRoutes.js";
@@ -91,6 +92,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/module-controls", moduleControlsRoutes);
+app.use("/api/chart-settings", chartSettingsRoutes);
 app.use("/api/tickets", requireModuleEnabled("tickets"), ticketRoutes);
 app.use("/api/feature-requests", requireModuleEnabled("featureRequests"), featureRequestRoutes);
 app.use("/api/satisfaction", requireModuleEnabled("satisfaction"), satisfactionRoutes);

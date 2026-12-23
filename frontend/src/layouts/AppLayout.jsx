@@ -304,6 +304,7 @@ export default function AppLayout({
     });
     if (user?.role === "owner") {
       filtered.push({ title: "Module Control", path: "/private/modules" });
+      filtered.push({ title: "Chart Settings", path: "/private/charts" });
     }
     return filtered;
   }, [sourcePages, adminUser, modules, user?.role, user?.permissions]);

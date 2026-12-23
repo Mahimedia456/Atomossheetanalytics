@@ -1,3 +1,8 @@
+import {useLocation} from 'react-router-dom';
+import {useChartSettings} from '../context/ChartSettingsContext';
+import {chartKey,chartReportFromPath} from '../services/chartSettingsCatalog';
+import SelectedChart, {chartData} from './SelectedChart';
+
 const chartLimits = [
   {
     label: "Top 10",
@@ -29,6 +34,13 @@ export default function ChartCard({
   contentClassName = "",
   contentOverflow = "hidden",
 }) {
+  const location = useLocation();
+  const { charts } = useChartSettings();
+  const report = chartReportFromPath(location.pathname);
+  const key = chartKey(report,title);
+  const selectedMode = key ? (charts[key] || 'original') : 'original';
+  const count = selectedMode === 'horizontal' ? chartData(children)?.rows?.length || 0 : 0;
+  const actualHeight = count ? Math.max(height, count * 47 + 85) : height;
   const overflowClassName =
     contentOverflow === "auto"
       ? "overflow-auto"
@@ -88,10 +100,10 @@ export default function ChartCard({
           contentClassName,
         ].join(" ")}
         style={{
-          height: `${height}px`,
+          height: `${actualHeight}px`,
         }}
       >
-        {children}
+        {selectedMode === 'original' ? children : <SelectedChart mode={selectedMode}>{children}</SelectedChart>}
       </div>
     </section>
   );
