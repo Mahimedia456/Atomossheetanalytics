@@ -39,9 +39,10 @@ export default function ChartCard({
   contentOverflow = 'hidden',
 }) {
   const location = useLocation();
-  const { charts, values = {} } = useChartSettings();
+  const { charts, values = {}, visibility = {} } = useChartSettings();
   const report = chartReportFromPath(location.pathname);
   const key = chartKey(report, title);
+  const chartIsVisible = !key || visibility[key] !== false;
   const selectedMode = key ? (charts[key] || 'original') : 'original';
   const configuredLimit = key ? (values[key] || 'default') : 'default';
   const isOwnerControlled = configuredLimit !== 'default';
@@ -52,7 +53,7 @@ export default function ChartCard({
   // selecting All could never recover items already sliced by the page.
   const initialLimit = useRef(null);
   useEffect(() => {
-    if (typeof onLimitChange !== 'function') return;
+    if (!chartIsVisible || typeof onLimitChange !== 'function') return;
     if (isOwnerControlled) {
       if (initialLimit.current === null) initialLimit.current = String(limit);
       if (String(limit) !== configuredLimit) onLimitChange(configuredLimit);
@@ -61,7 +62,10 @@ export default function ChartCard({
       initialLimit.current = null;
       if (String(limit) !== saved) onLimitChange(saved);
     }
-  }, [onLimitChange, isOwnerControlled, configuredLimit, limit]);
+  }, [onLimitChange, isOwnerControlled, configuredLimit, limit, chartIsVisible]);
+
+  // Keep the hook call order stable; hide the whole card including PDF export.
+  if (!chartIsVisible) return null;
 
   const chartChildren = numericLimit === null
     ? children : limitElementTree(children, numericLimit);
@@ -104,3 +108,5 @@ export default function ChartCard({
 
 // ATOMOS_OWNER_SETTINGS_3TABS_V1
 // ATOMOS_SAT_AGENT_PIE_CHARTCARD_V1
+
+// ATOMOS_GRAPH_VISIBILITY_V1

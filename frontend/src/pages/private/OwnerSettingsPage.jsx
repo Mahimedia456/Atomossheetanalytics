@@ -3,12 +3,14 @@ import { useAuth } from '../../context/AuthContext';
 import ModuleControlsPage from './ModuleControlsPage';
 import ChartSettingsPage from './ChartSettingsPage';
 import ValueSettingsPage from './ValueSettingsPage';
-import { Settings2, ShieldCheck, LayoutGrid, BarChart3, ListFilter } from 'lucide-react';
+import ChartVisibilityPage from './ChartVisibilityPage';
+import { Settings2, ShieldCheck, LayoutGrid, BarChart3, ListFilter, Eye } from 'lucide-react';
 
 const TABS = [
   { key: 'modules', label: 'Modules', icon: LayoutGrid },
   { key: 'charts', label: 'Charts', icon: BarChart3 },
   { key: 'values', label: 'Values', icon: ListFilter },
+  { key: 'visibility', label: 'Graph Visibility', icon: Eye },
 ];
 
 export default function OwnerSettingsPage() {
@@ -27,7 +29,7 @@ export default function OwnerSettingsPage() {
         <Settings2 size={27} className="text-[#00dcc5]"/>
         <h1 className="text-2xl font-black text-white sm:text-3xl">Settings</h1>
       </div>
-      <p className="mt-2 text-sm text-zinc-400">Configure modules, chart designs and Top 10 / 25 / 50 / All values privately. Regular accounts only see the applied dashboard.</p>
+      <p className="mt-2 text-sm text-zinc-400">Configure modules, chart designs, Top 10 / 25 / 50 / All values, and individual chart visibility privately. Regular accounts only see the applied dashboard.</p>
       <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Private settings sections">
         {TABS.map(({ key, label, icon: Icon }) => <button
           key={key} type="button" role="tab" aria-selected={tab === key}
@@ -41,8 +43,11 @@ export default function OwnerSettingsPage() {
       {tab === 'modules' ? <ModuleControlsPage/> : null}
       {tab === 'charts' ? <ChartSettingsPage/> : null}
       {tab === 'values' ? <ValueSettingsPage/> : null}
+      {tab === 'visibility' ? <ChartVisibilityPage/> : null}
     </div>
   </div>;
 }
 
 // ATOMOS_OWNER_SETTINGS_3TABS_V1
+
+// ATOMOS_GRAPH_VISIBILITY_V1

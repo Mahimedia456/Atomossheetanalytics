@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import { CHART_DEFAULTS } from '../services/chartSettingsCatalog';
 import { getChartSettings, setChartSetting } from '../services/chartSettingsApi';
 import { getChartValueLimits, putChartValueLimit } from '../services/chartValueSettingsApi';
+import { getChartVisibility, putChartVisibility } from '../services/chartVisibilityApi';
 
 const Context = createContext(null);
 
@@ -12,6 +13,9 @@ export function ChartSettingsProvider({ children }) {
   const { token, isAuthenticated } = useAuth();
   const [charts, setCharts] = useState({ ...CHART_DEFAULTS });
   const [values, setValues] = useState({});
+  const [visibility, setVisibility] = useState({});
+  const [visibilityReady, setVisibilityReady] = useState(false);
+  const [visibilityError, setVisibilityError] = useState('');
   const [storageReady, setStorageReady] = useState(false);
   const [valuesReady, setValuesReady] = useState(false);
   const [error, setError] = useState('');
@@ -22,8 +26,8 @@ export function ChartSettingsProvider({ children }) {
     if (!token) return;
     setLoading(true);
     // Read independently: temporary failure in the values API must not break existing chart settings.
-    const [chartResult, valueResult] = await Promise.allSettled([
-      getChartSettings(), getChartValueLimits(),
+    const [chartResult, valueResult, visibilityResult] = await Promise.allSettled([
+      getChartSettings(), getChartValueLimits(), getChartVisibility(),
     ]);
     if (chartResult.status === 'fulfilled') {
       setCharts({ ...CHART_DEFAULTS, ...(chartResult.value.charts || {}) });
@@ -41,6 +45,14 @@ export function ChartSettingsProvider({ children }) {
       const err = valueResult.reason;
       setValuesError(err?.response?.data?.message || err?.message || 'Chart value settings unavailable.');
     }
+    if (visibilityResult.status === 'fulfilled') {
+      setVisibility(visibilityResult.value.visibility || {});
+      setVisibilityReady(Boolean(visibilityResult.value.storageReady));
+      setVisibilityError('');
+    } else {
+      const err = visibilityResult.reason;
+      setVisibilityError(err?.response?.data?.message || err?.message || 'Graph visibility unavailable.');
+    }
     setLoading(false);
   }, [token]);
 
@@ -48,6 +60,9 @@ export function ChartSettingsProvider({ children }) {
     if (!isAuthenticated) {
       setCharts({ ...CHART_DEFAULTS });
       setValues({});
+      setVisibility({});
+      setVisibilityReady(false);
+      setVisibilityError('');
       setStorageReady(false);
       setValuesReady(false);
       setError('');
@@ -79,11 +94,18 @@ export function ChartSettingsProvider({ children }) {
     return data;
   }, []);
 
+  const updateVisibility = useCallback(async (key, visible) => {
+    const data = await putChartVisibility(key, visible);
+    setVisibility(data.visibility || {});
+    setVisibilityReady(Boolean(data.storageReady));
+    return data;
+  }, []);
+
   const value = useMemo(() => ({
-    charts, values, storageReady, valuesReady, error, valuesError,
-    loading, refresh, update, updateValue,
-  }), [charts, values, storageReady, valuesReady, error, valuesError,
-    loading, refresh, update, updateValue]);
+    charts, values, visibility, storageReady, valuesReady, visibilityReady, error, valuesError, visibilityError,
+    loading, refresh, update, updateValue, updateVisibility,
+  }), [charts, values, visibility, storageReady, valuesReady, visibilityReady, error, valuesError, visibilityError,
+    loading, refresh, update, updateValue, updateVisibility]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -94,3 +116,5 @@ export function useChartSettings() {
 }
 
 // ATOMOS_OWNER_SETTINGS_3TABS_V1
+
+// ATOMOS_GRAPH_VISIBILITY_V1
