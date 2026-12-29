@@ -1,3 +1,4 @@
+import { writeSatisfactionAgent } from "../services/satisfactionAgentWriteService.js";
 import { writeSatisfactionInternalNote } from "../services/satisfactionInternalNoteWriteService.js";
 import {
   buildSatisfactionAnalytics,
@@ -70,6 +71,25 @@ export async function saveSatisfactionInternalNote(req, res) {
   }
 }
 
+export async function saveSatisfactionAgent(req, res) {
+  try {
+    const result = await writeSatisfactionAgent(req.body || {});
+    satisfactionCache = {
+      ...satisfactionCache,
+      rows: satisfactionCache.rows.map((row) =>
+        Number(row.sheetRowNumber) === result.sheetRowNumber && String(row.ticketId) === result.ticketId
+          ? { ...row, agent: result.agent }
+          : row,
+      ),
+    };
+    res.setHeader("Cache-Control", "no-store, private");
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error("Satisfaction Agent save failed:", error.message);
+    return res.status(error.status || 500).json({ ok: false, message: error.message || "Agent save failed" });
+  }
+}
+
 export async function syncSatisfaction(req, res) {
   try {
     const cache = await refreshSatisfactionCache();
@@ -121,3 +141,4 @@ export async function getSatisfactionReport(req, res) {
     });
   }
 }
+// ATOMOS_SAT_AGENT_CONTROLLER_V1

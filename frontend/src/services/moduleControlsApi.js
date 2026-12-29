@@ -7,6 +7,7 @@ export const DEFAULT_MODULES = Object.freeze({
   globalRma: true,
   rushRma: true,
   satisfaction: false,
+  satisfactionAgentPerformance: true,
   agents: false,
   social: true,
 });
@@ -52,3 +53,4 @@ export function safeLandingPath(modules, user) {
   }
   return "/no-access";
 }
+// ATOMOS_SAT_AGENT_MODULE_FRONTEND_V1

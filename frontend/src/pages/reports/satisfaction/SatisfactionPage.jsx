@@ -2,7 +2,7 @@ import { Line } from "../../../components/VisibleChartValues.jsx";
 import { useEffect, useMemo, useState } from "react";
 
 import {
-  Bar as RechartsBar, BarChart, CartesianGrid, Cell, Line as RechartsLine, LineChart, Pie as RechartsPie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+  Bar as RechartsBar, BarChart, CartesianGrid, Cell, Legend, Line as RechartsLine, LineChart, Pie as RechartsPie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Bar, Pie } from "../../../components/VisibleChartValues.jsx";
 
 import * as XLSX from "xlsx";
@@ -15,11 +15,13 @@ import { exportDashboardPdf, waitForPdfUiPaint } from "../../../utils/dashboardP
 
 import SatisfactionFilters from "./SatisfactionFilters";
 import SatisfactionReportTable from "./SatisfactionReportTable";
+import { useModuleControls } from "../../../context/ModuleControlsContext";
 
 import {
   fetchSatisfactionReport,
   syncSatisfaction,
   saveSatisfactionInternalNote,
+  saveSatisfactionAgent,
 } from "../../../services/satisfactionApi";
 
 const initialFilters = {
@@ -140,6 +142,7 @@ function WhitePieLabel({
 }
 
 export default function SatisfactionPage() {
+  const { modules } = useModuleControls();
   const [
     filters,
     setFilters,
@@ -179,6 +182,22 @@ export default function SatisfactionPage() {
 
   const options =
     report?.filters || {};
+
+  const agentPerformanceData = useMemo(() => {
+    const map = new Map();
+    for (const row of rows) {
+      const name = String(row.agent ?? "").trim();
+      const rating = String(row.rating ?? "").trim();
+      if (!name || (rating !== "Good" && rating !== "Bad")) continue;
+      if (!map.has(name)) map.set(name, { name, good: 0, bad: 0 });
+      const data = map.get(name);
+      if (rating === "Good") data.good += 1;
+      if (rating === "Bad") data.bad += 1;
+    }
+    return [...map.values()].sort((a, b) =>
+      b.good + b.bad - a.good - a.bad || a.name.localeCompare(b.name)
+    );
+  }, [rows]);
 
   const filterKey =
     useMemo(
@@ -251,6 +270,20 @@ export default function SatisfactionPage() {
     return result;
   }
 
+  async function handleSaveAgent(row, agent, expectedAgent) {
+    const result = await saveSatisfactionAgent(row, agent, expectedAgent);
+    setReport((oldReport) => oldReport ? {
+      ...oldReport,
+      rows: (oldReport.rows || []).map((item) =>
+        Number(item.sheetRowNumber) === Number(result.sheetRowNumber) &&
+        String(item.ticketId) === String(result.ticketId)
+          ? { ...item, agent: result.agent }
+          : item
+      ),
+    } : oldReport);
+    return result;
+  }
+
   async function handleRefreshInternalNotes() {
     await syncSatisfaction();
     await loadReport();
@@ -285,6 +318,7 @@ export default function SatisfactionPage() {
           row.rating || "",
 
         "Internal Note": row.internalNote || "",
+        "Agent": row.agent || "",
       }));
 
     const worksheet =
@@ -299,6 +333,7 @@ export default function SatisfactionPage() {
       { wch: 80 },
       { wch: 16 },
       { wch: 70 },
+      { wch: 24 },
     ];
 
     const workbook =
@@ -776,6 +811,34 @@ export default function SatisfactionPage() {
         </ChartCard>
       </section>
 
+      {modules.satisfactionAgentPerformance !== false ? (
+        <section data-pdf-section="true" data-pdf-keep-together="true" className="min-w-0">
+          <ChartCard
+            title="Agent Satisfaction Performance"
+            subtitle="Assigned agents: Good vs Bad satisfaction responses in the current report filters"
+            data={agentPerformanceData}
+            height={Math.max(370, agentPerformanceData.length * 58 + 100)}
+            showLimit={false}
+            contentOverflow="auto"
+            pieSeriesAsSlices
+          >
+            {agentPerformanceData.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={agentPerformanceData} layout="vertical" margin={{ top: 12, right: 45, left: 5, bottom: 20 }}>
+                  <CartesianGrid stroke="#27272a" strokeDasharray="3 3" />
+                  <XAxis type="number" allowDecimals={false} stroke="#a1a1aa" />
+                  <YAxis dataKey="name" type="category" interval={0} width={125} stroke="#d4d4d8" tick={{ fontSize: 11 }} />
+                  <Tooltip content={<DarkTooltip />} />
+                  <Legend />
+                  <Bar dataKey="good" name="Good" fill="#22c55e" radius={[0, 5, 5, 0]} isAnimationActive={false} />
+                  <Bar dataKey="bad" name="Bad" fill="#ef4444" radius={[0, 5, 5, 0]} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <div className="flex h-full items-center justify-center text-center text-sm font-semibold text-zinc-400">No assigned Good or Bad Satisfaction agents under the current filters.</div>}
+          </ChartCard>
+        </section>
+      ) : null}
+
       <div data-pdf-section="true" data-pdf-table="true">
               <SatisfactionReportTable
 
@@ -783,6 +846,8 @@ export default function SatisfactionPage() {
 
                 rows={rows}
                 onSaveInternalNote={handleSaveInternalNote}
+                onSaveAgent={handleSaveAgent}
+                agentOptions={options.agents || []}
                 onRefreshFromSheet={handleRefreshInternalNotes}
               />
       </div>
@@ -796,3 +861,4 @@ export default function SatisfactionPage() {
 </>
   );
 }
+// ATOMOS_SAT_AGENT_PAGE_V1

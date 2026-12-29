@@ -29,6 +29,7 @@ export default function ChartCard({
   subtitle = '',
   children,
   data: chartSourceData,
+  pieSeriesAsSlices = false,
   limit = '10',
   onLimitChange,
   showLimit = true,
@@ -94,7 +95,7 @@ export default function ChartCard({
       style={{ height: `${actualHeight}px` }}>
       {selectedMode === 'original'
         ? chartChildren
-        : <SelectedChart key={selectedMode} mode={selectedMode} data={displayData}>
+        : <SelectedChart key={selectedMode} mode={selectedMode} data={displayData} pieSeriesAsSlices={pieSeriesAsSlices}>
           {chartChildren}
         </SelectedChart>}
     </div>
@@ -102,3 +103,4 @@ export default function ChartCard({
 }
 
 // ATOMOS_OWNER_SETTINGS_3TABS_V1
+// ATOMOS_SAT_AGENT_PIE_CHARTCARD_V1

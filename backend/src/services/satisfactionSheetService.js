@@ -96,6 +96,7 @@ function normalizeSatisfaction(row) {
     month: monthFromDate(date),
     comments,
     internalNote: String(getValue(row, ["Internal Note", "internal note"]) ?? ""),
+    agent: clean(getValue(row, ["Agent", "agent"])),
     sheetRowNumber: Number(row.__sheetRowNumber) || 0,
     comment: comments,
     rating: normalizeRating(getValue(row, ["Rating", "rating"])),
@@ -125,12 +126,13 @@ export function filterSatisfaction(rows = [], filters = {}) {
     if (filters.toDate && row.date > filters.toDate) return false;
     if (filters.category && row.category !== filters.category) return false;
     if (filters.rating && row.rating !== filters.rating) return false;
+    if (filters.agent && row.agent !== filters.agent) return false;
 
     if (filters.commentStatus === "with_comment" && !row.hasComment) return false;
     if (filters.commentStatus === "without_comment" && row.hasComment) return false;
 
     if (filters.search) {
-      const text = [row.ticketId, row.category, row.rating, row.comments, row.internalNote]
+      const text = [row.ticketId, row.category, row.rating, row.comments, row.internalNote, row.agent]
         .join(" ")
         .toLowerCase();
 
@@ -147,7 +149,22 @@ export function buildSatisfactionAnalytics(rows = []) {
   const withComment = rows.filter((row) => row.hasComment);
   const withoutComment = rows.filter((row) => !row.hasComment);
 
+  const agentMap = new Map();
+  for (const row of rows) {
+    const name = clean(row.agent);
+    if (!name || !["Good", "Bad"].includes(row.rating)) continue;
+    if (!agentMap.has(name)) agentMap.set(name, { name, good: 0, bad: 0, total: 0, goodRate: 0 });
+    const item = agentMap.get(name);
+    if (row.rating === "Good") item.good += 1;
+    if (row.rating === "Bad") item.bad += 1;
+    item.total += 1;
+  }
+  const byAgentRating = Array.from(agentMap.values()).map(item => ({
+    ...item, goodRate: item.total ? Math.round(item.good / item.total * 1000) / 10 : 0,
+  })).sort((a,b) => b.total - a.total || a.name.localeCompare(b.name));
+
   return {
+    byAgentRating,
     totalResponses: rows.length,
     goodResponses: goodRows.length,
     badResponses: badRows.length,
@@ -185,6 +202,7 @@ export function buildSatisfactionFilterOptions(rows = []) {
     months: unique("month"),
     categories: ALLOWED_CATEGORIES,
     ratings: unique("rating"),
+    agents: unique("agent"),
   };
 }
 
@@ -205,3 +223,4 @@ export async function fetchSatisfactionSheetData() {
     message: `Fetched ${rows.length} satisfaction rows from Google Sheet.`,
   };
 }
+// ATOMOS_SAT_AGENT_SERVICE_V1

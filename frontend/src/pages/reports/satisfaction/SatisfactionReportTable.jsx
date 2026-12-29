@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import SatisfactionAgentEditor from "./SatisfactionAgentEditor";
 
 import {
   AlertCircle,
@@ -600,6 +601,8 @@ export default function SatisfactionReportTable({
 
   rows = [],
   onSaveInternalNote,
+  onSaveAgent,
+  agentOptions = [],
   onRefreshFromSheet,
 }) {
   const [
@@ -613,6 +616,8 @@ export default function SatisfactionReportTable({
   ] = useState(null);
 
   const [noteRow, setNoteRow] = useState(null);
+  const [agentRow, setAgentRow] = useState(null);
+  const [savedAgents, setSavedAgents] = useState({});
   const [savedNotes, setSavedNotes] = useState({});
   const [refreshingNotes, setRefreshingNotes] = useState(false);
   const [noteFeedback, setNoteFeedback] = useState("");
@@ -625,6 +630,21 @@ export default function SatisfactionReportTable({
       : String(row.internalNote ?? "");
   }
 
+  function displayedAgent(row) {
+    const key = `${row.sheetRowNumber}:${getTicketId(row)}`;
+    return Object.prototype.hasOwnProperty.call(savedAgents, key)
+      ? savedAgents[key]
+      : String(row.agent ?? "");
+  }
+
+  function onAgentSaved(value) {
+    if (!agentRow) return;
+    const key = `${agentRow.sheetRowNumber}:${getTicketId(agentRow)}`;
+    setSavedAgents(prev => ({ ...prev, [key]: String(value ?? "") }));
+    setNoteFeedback(`Agent updated in Google Sheet for ticket ${getTicketId(agentRow)}.`);
+    setAgentRow(null);
+  }
+
   async function refreshInternalNotes() {
     if (!onRefreshFromSheet || refreshingNotes) return;
     setRefreshingNotes(true);
@@ -633,6 +653,7 @@ export default function SatisfactionReportTable({
     try {
       await onRefreshFromSheet();
       setSavedNotes({});
+      setSavedAgents({});
       setNoteFeedback("Satisfaction notes refreshed from Google Sheet.");
     } catch (error) {
       setNoteError(error?.response?.data?.message || error?.message || "Unable to refresh Internal Notes.");
@@ -841,15 +862,16 @@ export default function SatisfactionReportTable({
         </div>
 
         <div className="min-w-0 max-w-full overflow-x-auto">
-          <table className="soft-table w-full min-w-[1400px] table-fixed">
+          <table className="soft-table w-full min-w-[1600px] table-fixed">
             <colgroup>
-              <col className="w-[8%]" />
+              <col className="w-[7%]" />
               <col className="w-[9%]" />
               <col className="w-[9%]" />
-              <col className="w-[27%]" />
-              <col className="w-[27%]" />
-              <col className="w-[8%]" />
-              <col className="w-[12%]" />
+              <col className="w-[23%]" />
+              <col className="w-[23%]" />
+              <col className="w-[13%]" />
+              <col className="w-[7%]" />
+              <col className="w-[9%]" />
             </colgroup>
             <thead>
               <tr>
@@ -873,6 +895,7 @@ export default function SatisfactionReportTable({
                   Internal Note
                 </th>
 
+                <th className="whitespace-nowrap px-2.5">Agent</th>
                 <th className="whitespace-nowrap px-2.5">
                   Category
                 </th>
@@ -887,7 +910,7 @@ export default function SatisfactionReportTable({
               {!visibleRows.length ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="py-12 text-center"
                   >
                     No matching satisfaction records found.
@@ -996,6 +1019,25 @@ export default function SatisfactionReportTable({
                         </div>
                       </td>
 
+                      <td className="px-2.5">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <span className="min-w-0 flex-1 break-words text-xs font-bold leading-5 text-zinc-200">
+                            {displayedAgent(row) || <span className="text-zinc-600">Unassigned</span>}
+                          </span>
+                          <button
+                            type="button"
+                            data-pdf-skip="true"
+                            disabled={!Number.isSafeInteger(Number(row.sheetRowNumber)) || Number(row.sheetRowNumber) < 2}
+                            onClick={() => { setNoteError(""); setNoteFeedback(""); setAgentRow(row); }}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#00dcc5]/40 bg-[#00dcc5]/10 px-2 py-1.5 text-[11px] font-black text-[#00dcc5] disabled:opacity-30"
+                            aria-label={`${displayedAgent(row) ? "Edit" : "Add"} Agent for ticket ${getTicketId(row)}`}
+                          >
+                            {displayedAgent(row) ? <FilePenLine size={13}/> : <Plus size={13}/>}
+                            {displayedAgent(row) ? "Edit" : "Add"}
+                          </button>
+                        </div>
+                      </td>
+
                       <td className="whitespace-nowrap px-2.5">
                         {getCategory(
                           row,
@@ -1039,6 +1081,17 @@ export default function SatisfactionReportTable({
           }
         />
       ) : null}
+      {agentRow ? (
+        <SatisfactionAgentEditor
+          key={`${agentRow.sheetRowNumber}-${getTicketId(agentRow)}`}
+          row={agentRow}
+          currentAgent={displayedAgent(agentRow)}
+          availableAgents={agentOptions}
+          onSave={onSaveAgent}
+          onSaved={onAgentSaved}
+          onClose={() => setAgentRow(null)}
+        />
+      ) : null}
       {noteRow ? (
         <SatisfactionInternalNoteEditor
           key={`${noteRow.sheetRowNumber}-${getTicketId(noteRow)}`}
@@ -1053,3 +1106,4 @@ export default function SatisfactionReportTable({
   );
 }
 // ATOMOS_SATISFACTION_INTERNAL_NOTE_WITH_SUMMARY_V2
+// ATOMOS_SAT_AGENT_TABLE_V1

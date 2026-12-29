@@ -27,3 +27,15 @@ export async function saveSatisfactionInternalNote(row, note, expectedNote = Str
   });
   return data;
 }
+
+export async function saveSatisfactionAgent(row, agent, expectedAgent = String(row.agent ?? "")) {
+  const { data } = await apiClient.put("/satisfaction/agent", {
+    ticketId: row.ticketId,
+    sheetRowNumber: row.sheetRowNumber,
+    agent,
+    expectedAgent,
+    expectedComment: row.comments ?? row.comment ?? "",
+  });
+  return data;
+}
+// ATOMOS_SAT_AGENT_API_V1

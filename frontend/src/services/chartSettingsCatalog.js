@@ -3,7 +3,7 @@ export const REPORT_CHARTS = [
  {id:'featureRequests',label:'Feature Requests',titles:['Feature Requests by Month','Feature Requests by Priority','Top Products with Feature Requests']},
  {id:'globalRma',label:'Global RMA',titles:['USA / EMEA / HK / APAC RMA Distribution','RMA by Status','Action Taken','RMA by Type','RMA by Customer Channel','RMA Product Trend — High / Low','Fault Category Trend — High / Low','Return Date-wise RMA Count','Year and Category-wise RMA Count','Action and Product Name','Replacement Units by Device Name','Stock Received vs Stock Sent','Stock Sent by Device Name']},
  {id:'rushRma',label:'Rush RMA',titles:['Month-wise Actual RMA','Product-wise Actual RMA','Sent Out Summary','D Stock Received','Pending Summary','Region-wise RMA','Stock Received Summary']},
- {id:'satisfaction',label:'Satisfaction',titles:['Date-wise Satisfaction','Category-wise Satisfaction','Good vs Bad Satisfaction','With Comment vs Without Comment','Good / Bad Comment Analysis']},
+ {id:'satisfaction',label:'Satisfaction',titles:['Date-wise Satisfaction','Category-wise Satisfaction','Good vs Bad Satisfaction','With Comment vs Without Comment','Good / Bad Comment Analysis','Agent Satisfaction Performance']},
  {id:'agents',label:'Agent Performance',titles:['Date-wise Agent Performance','Agent-wise Solved Tickets','Agent Satisfaction Score','Assigned vs Solved Tickets','Estimated First Reply Time in Minutes','Estimated Resolution Time in Hours','Ticket Category Distribution','Agent Turnaround Time in Hours','Agent SLA Compliance']},
  {id:'social',label:'Social',titles:['Product-wise Social Queries','Category-wise Social Queries','Region-wise Social Queries','Social Platform-wise Queries','Customer Sentiments','Social Platform Breakdown']},
 ];
@@ -20,3 +20,4 @@ export function chartReportFromPath(pathname){
   return null;
 }
 export function chartKey(report,title) { return report && typeof title==='string' ? report+'::'+title : null; }
+// ATOMOS_SAT_AGENT_CHART_CATALOG_V1

@@ -12,6 +12,7 @@ const SECTIONS = [
   ["globalRma", "Global RMA", "USA / EMEA / HK / APAC"],
   ["rushRma", "Rush RMA", "US and EMEA stock analytics"],
   ["satisfaction", "Satisfaction", "Customer satisfaction reports and AI"],
+  ["satisfactionAgentPerformance", "Satisfaction Agent Performance Chart", "Show or hide the Good vs Bad chart within Satisfaction"],
   ["agents", "Agent Performance", "Agent performance analytics"],
   ["social", "Social", "Social insights and sentiment"],
 ];
@@ -87,3 +88,4 @@ export default function ModuleControlsPage() {
 }
 
 // ATOMOS_OWNER_TOGGLE_SWITCH_V2
+// ATOMOS_SAT_AGENT_MODULE_PAGE_V1

@@ -149,7 +149,7 @@ function HorizontalBars({ rows, series }) {
   </div>;
 }
 
-export default function SelectedChart({ mode = "original", children, data: providedData }) {
+export default function SelectedChart({ mode = "original", children, data: providedData, pieSeriesAsSlices = false }) {
   if (mode === "original") return children;
   const meta = chartData(children, providedData);
   if (!meta) {
@@ -163,9 +163,15 @@ export default function SelectedChart({ mode = "original", children, data: provi
 
   if (mode === "pie" || mode === "donut") {
     // Distinct metrics must not be summed into one pie, e.g. counts vs percentages.
-    if (series.length > 1) return <div className="flex h-full items-center justify-center px-5 text-center text-sm text-amber-200">Pie and Donut require one metric. Choose Horizontal, Vertical or Line for this chart.</div>;
+    if (series.length > 1 && !pieSeriesAsSlices) return <div className="flex h-full items-center justify-center px-5 text-center text-sm text-amber-200">Pie and Donut require one metric. Choose Horizontal, Vertical or Line for this chart.</div>;
     const s = series[0];
-    const pieRows = rows.map((row) => ({ ...row, __chartValue: Math.max(0, numeric(getField(row, s.key)) || 0) }));
+    const pieRows = series.length > 1 && pieSeriesAsSlices
+      ? rows.flatMap(row => series.map(metric => ({
+          ...row,
+          __chartName: row.__chartName + " / " + metric.label,
+          __chartValue: Math.max(0, numeric(getField(row, metric.key)) || 0),
+        }))).filter(row => row.__chartValue > 0)
+      : rows.map((row) => ({ ...row, __chartValue: Math.max(0, numeric(getField(row, s.key)) || 0) }));
     return <ResponsiveContainer width="100%" height="100%"><PieChart margin={{ top: 36, bottom: 36, left: 40, right: 85 }}>
       <RechartsPie data={pieRows} dataKey="__chartValue" nameKey="__chartName" cx="45%" cy="50%" innerRadius={mode === "donut" ? 58 : 0} outerRadius={103} labelLine label={({ name, value }) => value > 0 ? `${name}: ${valueText(value)}` : ""} isAnimationActive={false}>
         {pieRows.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]}/>)}
@@ -197,3 +203,4 @@ export default function SelectedChart({ mode = "original", children, data: provi
 }
 
 // ATOMOS_CHART_DATA_WIRING_V2
+// ATOMOS_SAT_AGENT_PIE_SERIES_V1

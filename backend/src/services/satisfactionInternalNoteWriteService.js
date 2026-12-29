@@ -65,8 +65,9 @@ async function getHeaders(sheets, spreadsheetId, tab) {
     const ticketColumn = headings.indexOf("ticket id");
     const noteColumn = headings.indexOf("internal note");
     const commentColumn = headings.indexOf("comments");
+    const agentColumn = headings.indexOf("agent");
     if (ticketColumn >= 0 && noteColumn >= 0 && commentColumn >= 0) {
-      return { headerRowNumber: index + 1, ticketColumn, noteColumn, commentColumn };
+      return { headerRowNumber: index + 1, ticketColumn, noteColumn, commentColumn, agentColumn };
     }
   }
   const error = new Error('Satisfaction sheet headers "Ticket ID", "Comments", and "Internal Note" were not found. No changes were made.');
@@ -149,3 +150,6 @@ export async function writeSatisfactionInternalNote(input = {}) {
   }
   return { ticketId, sheetRowNumber, internalNote: note };
 }
+
+export { getSheetsClient, getHeaders, sheetTabName, escapedTab, tidy, toText, columnLetter };
+// ATOMOS_SAT_AGENT_HELPERS_V1
