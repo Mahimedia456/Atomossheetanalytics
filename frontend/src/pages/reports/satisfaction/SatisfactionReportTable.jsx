@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   BrainCircuit,
+  FilePenLine,
+  Plus,
   CheckCircle2,
   Frown,
   Loader2,
@@ -15,6 +17,7 @@ import {
 import {
   analyzeSatisfactionResponse,
 } from "../../../services/aiSatisfactionApi";
+import SatisfactionInternalNoteEditor from "./SatisfactionInternalNoteEditor";
 
 function cleanText(value) {
   return String(value ?? "").trim();
@@ -596,6 +599,8 @@ export default function SatisfactionReportTable({
     "Customer Satisfaction Data",
 
   rows = [],
+  onSaveInternalNote,
+  onRefreshFromSheet,
 }) {
   const [
     ratingFilter,
@@ -607,6 +612,42 @@ export default function SatisfactionReportTable({
     setSelectedRow,
   ] = useState(null);
 
+  const [noteRow, setNoteRow] = useState(null);
+  const [savedNotes, setSavedNotes] = useState({});
+  const [refreshingNotes, setRefreshingNotes] = useState(false);
+  const [noteFeedback, setNoteFeedback] = useState("");
+  const [noteError, setNoteError] = useState("");
+
+  function displayedNote(row) {
+    const key = `${row.sheetRowNumber}:${getTicketId(row)}`;
+    return Object.prototype.hasOwnProperty.call(savedNotes, key)
+      ? savedNotes[key]
+      : String(row.internalNote ?? "");
+  }
+
+  async function refreshInternalNotes() {
+    if (!onRefreshFromSheet || refreshingNotes) return;
+    setRefreshingNotes(true);
+    setNoteError("");
+    setNoteFeedback("");
+    try {
+      await onRefreshFromSheet();
+      setSavedNotes({});
+      setNoteFeedback("Satisfaction notes refreshed from Google Sheet.");
+    } catch (error) {
+      setNoteError(error?.response?.data?.message || error?.message || "Unable to refresh Internal Notes.");
+    } finally {
+      setRefreshingNotes(false);
+    }
+  }
+
+  function onInternalNoteSaved(value) {
+    if (!noteRow) return;
+    const key = `${noteRow.sheetRowNumber}:${getTicketId(noteRow)}`;
+    setSavedNotes((prev) => ({ ...prev, [key]: String(value ?? "") }));
+    setNoteFeedback(`Internal Note saved to Google Sheet for ticket ${getTicketId(noteRow)}.`);
+    setNoteRow(null);
+  }
   const normalizedRows =
     useMemo(() => {
       return (
@@ -704,7 +745,7 @@ export default function SatisfactionReportTable({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <RatingFilterButton
                 label="All"
                 count={counts.All}
@@ -782,18 +823,32 @@ export default function SatisfactionReportTable({
                   }
                 />
               ) : null}
+
+              <button
+                type="button"
+                data-pdf-skip="true"
+                disabled={refreshingNotes}
+                onClick={refreshInternalNotes}
+                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-black px-3 py-2 text-xs font-black text-zinc-300 hover:border-[#00dcc5] disabled:opacity-50"
+              >
+                <RefreshCw size={14} className={refreshingNotes ? "animate-spin" : ""} />
+                Refresh from Sheet
+              </button>
             </div>
           </div>
+          {noteFeedback ? <p className="mt-3 text-xs font-bold text-emerald-400">{noteFeedback}</p> : null}
+          {noteError ? <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">{noteError}</p> : null}
         </div>
 
-        <div className="min-w-0 max-w-full overflow-hidden">
-          <table className="soft-table w-full table-fixed">
+        <div className="min-w-0 max-w-full overflow-x-auto">
+          <table className="soft-table w-full min-w-[1400px] table-fixed">
             <colgroup>
               <col className="w-[8%]" />
-              <col className="w-[10%]" />
-              <col className="w-[10%]" />
-              <col className="w-[50%]" />
-              <col className="w-[10%]" />
+              <col className="w-[9%]" />
+              <col className="w-[9%]" />
+              <col className="w-[27%]" />
+              <col className="w-[27%]" />
+              <col className="w-[8%]" />
               <col className="w-[12%]" />
             </colgroup>
             <thead>
@@ -814,6 +869,10 @@ export default function SatisfactionReportTable({
                   Comments
                 </th>
 
+                <th className="px-2.5">
+                  Internal Note
+                </th>
+
                 <th className="whitespace-nowrap px-2.5">
                   Category
                 </th>
@@ -828,7 +887,7 @@ export default function SatisfactionReportTable({
               {!visibleRows.length ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="py-12 text-center"
                   >
                     No matching satisfaction records found.
@@ -918,6 +977,25 @@ export default function SatisfactionReportTable({
                         </span>
                       </td>
 
+                      <td className="px-2.5">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <span className="line-clamp-4 min-w-0 flex-1 whitespace-pre-wrap break-words text-xs font-semibold leading-5 text-white">
+                            {displayedNote(row) || <span className="text-zinc-600">No internal note</span>}
+                          </span>
+                          <button
+                            type="button"
+                            data-pdf-skip="true"
+                            disabled={!Number.isSafeInteger(Number(row.sheetRowNumber)) || Number(row.sheetRowNumber) < 2}
+                            onClick={() => { setNoteError(""); setNoteFeedback(""); setNoteRow(row); }}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#00dcc5]/40 bg-[#00dcc5]/10 px-2 py-1.5 text-[11px] font-black text-[#00dcc5] hover:bg-[#00dcc5]/20 disabled:opacity-30"
+                            aria-label={`${displayedNote(row) ? "Edit" : "Add"} Internal Note for ticket ${getTicketId(row)}`}
+                          >
+                            {displayedNote(row) ? <FilePenLine size={13} /> : <Plus size={13} />}
+                            {displayedNote(row) ? "Edit" : "Add"}
+                          </button>
+                        </div>
+                      </td>
+
                       <td className="whitespace-nowrap px-2.5">
                         {getCategory(
                           row,
@@ -961,6 +1039,17 @@ export default function SatisfactionReportTable({
           }
         />
       ) : null}
+      {noteRow ? (
+        <SatisfactionInternalNoteEditor
+          key={`${noteRow.sheetRowNumber}-${getTicketId(noteRow)}`}
+          row={noteRow}
+          currentNote={displayedNote(noteRow)}
+          onSave={onSaveInternalNote}
+          onSaved={onInternalNoteSaved}
+          onClose={() => setNoteRow(null)}
+        />
+      ) : null}
     </>
   );
 }
+// ATOMOS_SATISFACTION_INTERNAL_NOTE_WITH_SUMMARY_V2

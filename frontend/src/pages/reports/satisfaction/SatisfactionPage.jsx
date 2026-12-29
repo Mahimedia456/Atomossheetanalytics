@@ -19,6 +19,7 @@ import SatisfactionReportTable from "./SatisfactionReportTable";
 import {
   fetchSatisfactionReport,
   syncSatisfaction,
+  saveSatisfactionInternalNote,
 } from "../../../services/satisfactionApi";
 
 const initialFilters = {
@@ -236,6 +237,25 @@ export default function SatisfactionPage() {
     loadReport();
   }, [filterKey]);
 
+  async function handleSaveInternalNote(row, note, expectedNote) {
+    const result = await saveSatisfactionInternalNote(row, note, expectedNote);
+    setReport((oldReport) => oldReport ? {
+      ...oldReport,
+      rows: (oldReport.rows || []).map((item) =>
+        Number(item.sheetRowNumber) === Number(result.sheetRowNumber) &&
+        String(item.ticketId) === String(result.ticketId)
+          ? { ...item, internalNote: result.internalNote }
+          : item
+      ),
+    } : oldReport);
+    return result;
+  }
+
+  async function handleRefreshInternalNotes() {
+    await syncSatisfaction();
+    await loadReport();
+  }
+
   function exportExcel() {
     if (!rows.length) {
       window.alert(
@@ -263,6 +283,8 @@ export default function SatisfactionPage() {
 
         Rating:
           row.rating || "",
+
+        "Internal Note": row.internalNote || "",
       }));
 
     const worksheet =
@@ -276,6 +298,7 @@ export default function SatisfactionPage() {
       { wch: 16 },
       { wch: 80 },
       { wch: 16 },
+      { wch: 70 },
     ];
 
     const workbook =
@@ -759,6 +782,8 @@ export default function SatisfactionPage() {
                 title="Customer Satisfaction Report Data"
 
                 rows={rows}
+                onSaveInternalNote={handleSaveInternalNote}
+                onRefreshFromSheet={handleRefreshInternalNotes}
               />
       </div>
 

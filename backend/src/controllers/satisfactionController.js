@@ -1,3 +1,4 @@
+import { writeSatisfactionInternalNote } from "../services/satisfactionInternalNoteWriteService.js";
 import {
   buildSatisfactionAnalytics,
   buildSatisfactionFilterOptions,
@@ -47,6 +48,26 @@ function getRequestedLimit(value, fallback = 5000) {
   }
 
   return Math.min(parsed, 30000);
+}
+
+export async function saveSatisfactionInternalNote(req, res) {
+  try {
+    const result = await writeSatisfactionInternalNote(req.body || {});
+    // Keep this function instance's analytics cache in sync with the confirmed Sheet write.
+    satisfactionCache = {
+      ...satisfactionCache,
+      rows: satisfactionCache.rows.map((row) =>
+        Number(row.sheetRowNumber) === result.sheetRowNumber && String(row.ticketId) === result.ticketId
+          ? { ...row, internalNote: result.internalNote }
+          : row,
+      ),
+    };
+    res.setHeader("Cache-Control", "no-store, private");
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error("Satisfaction Internal Note save failed:", error.message);
+    return res.status(error.status || 500).json({ ok: false, message: error.message || "Internal Note save failed" });
+  }
 }
 
 export async function syncSatisfaction(req, res) {

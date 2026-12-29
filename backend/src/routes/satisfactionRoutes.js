@@ -3,6 +3,7 @@ import express from "express";
 import {
   getSatisfactionReport,
   syncSatisfaction,
+  saveSatisfactionInternalNote,
 } from "../controllers/satisfactionController.js";
 
 import {
@@ -17,6 +18,13 @@ router.post(
   requireAuth,
   requirePermission("satisfaction:view"),
   syncSatisfaction
+);
+
+router.put(
+  "/internal-note",
+  requireAuth,
+  requirePermission("satisfaction:view"),
+  saveSatisfactionInternalNote
 );
 
 router.get(

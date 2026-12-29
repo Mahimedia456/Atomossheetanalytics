@@ -17,3 +17,13 @@ export async function fetchSatisfactionReport(filters = {}) {
   const { data } = await apiClient.get(`/satisfaction?${params.toString()}`);
   return data;
 }
+export async function saveSatisfactionInternalNote(row, note, expectedNote = String(row.internalNote ?? "")) {
+  const { data } = await apiClient.put("/satisfaction/internal-note", {
+    ticketId: row.ticketId,
+    sheetRowNumber: row.sheetRowNumber,
+    note,
+    expectedNote,
+    expectedComment: row.comments ?? row.comment ?? "",
+  });
+  return data;
+}

@@ -95,6 +95,8 @@ function normalizeSatisfaction(row) {
     year: yearFromDate(date),
     month: monthFromDate(date),
     comments,
+    internalNote: String(getValue(row, ["Internal Note", "internal note"]) ?? ""),
+    sheetRowNumber: Number(row.__sheetRowNumber) || 0,
     comment: comments,
     rating: normalizeRating(getValue(row, ["Rating", "rating"])),
     hasComment: Boolean(comments),
@@ -128,7 +130,7 @@ export function filterSatisfaction(rows = [], filters = {}) {
     if (filters.commentStatus === "without_comment" && row.hasComment) return false;
 
     if (filters.search) {
-      const text = [row.ticketId, row.category, row.rating, row.comments]
+      const text = [row.ticketId, row.category, row.rating, row.comments, row.internalNote]
         .join(" ")
         .toLowerCase();
 
