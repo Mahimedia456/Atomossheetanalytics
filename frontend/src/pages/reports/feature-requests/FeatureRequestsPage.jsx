@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader, TicketLink } from "../../../components/TableTools";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart,
@@ -112,6 +113,8 @@ export default function FeatureRequestsPage() {
   );
   const byProduct = (analytics.byProduct || []).slice(0, 12);
   const productOptions = report?.filters?.products || [];
+
+  const sorting = useTableSort(rows, {});
 
   return (
     <main className="mx-auto w-full max-w-[1800px] space-y-6 px-4 py-6 sm:px-6">
@@ -237,12 +240,12 @@ export default function FeatureRequestsPage() {
         </div>
         <div className="max-h-[720px] overflow-auto">
           <table className="soft-table min-w-[980px]">
-            <thead><tr><th>Date</th><th>Ticket</th><th>Summary</th><th>Priority</th><th>Product</th><th>Region</th><th>TSE</th></tr></thead>
+            <thead><tr><SortHeader field="date" sorting={sorting}>Date</SortHeader><SortHeader field="ticketNumber" sorting={sorting}>Ticket</SortHeader><SortHeader field="summary" sorting={sorting}>Summary</SortHeader><SortHeader field="priority" sorting={sorting}>Priority</SortHeader><SortHeader field="product" sorting={sorting}>Product</SortHeader><SortHeader field="region" sorting={sorting}>Region</SortHeader><SortHeader field="tse" sorting={sorting}>TSE</SortHeader></tr></thead>
             <tbody>
-              {rows.map((row, index) => (
+              {sorting.sortedRows.map((row, index) => (
                 <tr key={`${row.ticketNumber}-${row.date}-${index}`}>
                   <td>{row.date || "-"}</td>
-                  <td className="font-black text-[#00dcc5]">{row.ticketNumber || "-"}</td>
+                  <td className="font-black text-[#00dcc5]"><TicketLink value={row.ticketNumber} /></td>
                   <td className="max-w-[480px] whitespace-normal font-semibold text-white">{row.summary}</td>
                   <td>
                     <span className="rounded-full border px-3 py-1 text-xs font-black" style={{ borderColor: PRIORITY_COLOR[row.priority] || "#71717a", color: PRIORITY_COLOR[row.priority] || "#a1a1aa" }}>

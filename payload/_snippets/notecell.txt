@@ -1,0 +1,18 @@
+                      <td className="px-2.5">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <span className="line-clamp-4 min-w-0 flex-1 whitespace-pre-wrap break-words text-xs font-semibold leading-5 text-white">
+                            {displayedNote(row) || <span className="text-zinc-600">No internal note</span>}
+                          </span>
+                          <button
+                            type="button"
+                            data-pdf-skip="true"
+                            disabled={!Number.isSafeInteger(Number(row.sheetRowNumber)) || Number(row.sheetRowNumber) < 2}
+                            onClick={() => { setNoteError(""); setNoteFeedback(""); setNoteRow(row); }}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#00dcc5]/40 bg-[#00dcc5]/10 px-2 py-1.5 text-[11px] font-black text-[#00dcc5] hover:bg-[#00dcc5]/20 disabled:opacity-30"
+                            aria-label={`${displayedNote(row) ? "Edit" : "Add"} Internal Note for ticket ${getTicketId(row)}`}
+                          >
+                            {displayedNote(row) ? <FilePenLine size={13} /> : <Plus size={13} />}
+                            {displayedNote(row) ? "Edit" : "Add"}
+                          </button>
+                        </div>
+                      </td>

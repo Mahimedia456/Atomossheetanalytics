@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader, TicketLink, isTicketColumn } from "../../../components/TableTools";
 import { Line } from "../../../components/VisibleChartValues.jsx";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -460,6 +461,8 @@ function SocialTable({ rows }) {
     responseFilter,
   ]);
 
+  const sorting = useTableSort(visibleRows, {});
+
   return (
     <section className="dashboard-card overflow-hidden">
       <div className="border-b border-zinc-800 p-5">
@@ -476,7 +479,7 @@ function SocialTable({ rows }) {
             <p className="mt-2 text-sm text-zinc-500">
               Showing {visibleRows.length} from{" "}
               {normalizedRows.length} social records.
-              Latest date appears first.
+              Default order: latest date first.
             </p>
           </div>
 
@@ -544,9 +547,9 @@ function SocialTable({ rows }) {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.key}>
+                <SortHeader field={column.key} sorting={sorting} key={column.key}>
                   {column.label}
-                </th>
+                </SortHeader>
               ))}
             </tr>
           </thead>
@@ -563,7 +566,7 @@ function SocialTable({ rows }) {
               </tr>
             ) : null}
 
-            {visibleRows.map((row, index) => (
+            {sorting.sortedRows.map((row, index) => (
               <tr
                 key={
                   row.id ||
@@ -584,7 +587,7 @@ function SocialTable({ rows }) {
                           : ""
                     }
                   >
-                    {renderCell(row, column)}
+                    {isTicketColumn(column) ? <TicketLink value={row[column.key]} /> : renderCell(row, column)}
                   </td>
                 ))}
               </tr>

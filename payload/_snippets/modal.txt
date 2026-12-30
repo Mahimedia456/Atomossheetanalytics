@@ -1,0 +1,10 @@
+      {noteRow ? (
+        <SatisfactionInternalNoteEditor
+          key={`${noteRow.sheetRowNumber}-${getTicketId(noteRow)}`}
+          row={noteRow}
+          currentNote={displayedNote(noteRow)}
+          onSave={onSaveInternalNote}
+          onSaved={onInternalNoteSaved}
+          onClose={() => setNoteRow(null)}
+        />
+      ) : null}

@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader } from "../../../components/TableTools";
 function formatPercentage(value) {
   return `${Number(value || 0).toFixed(1)}%`;
 }
@@ -13,6 +14,8 @@ function formatHours(value) {
 export default function AgentReportTable({
   rows = [],
 }) {
+  const sorting = useTableSort(rows, {});
+
   return (
     <section className="dashboard-card overflow-hidden">
       <div className="border-b border-zinc-800 p-5">
@@ -33,21 +36,21 @@ export default function AgentReportTable({
         <table className="soft-table min-w-[1550px]">
           <thead>
             <tr>
-              <th>Agent</th>
-              <th>Assigned</th>
-              <th>Solved</th>
-              <th>Resolution Rate</th>
-              <th>Open</th>
-              <th>Pending</th>
-              <th>Good</th>
-              <th>Bad</th>
-              <th>Satisfaction</th>
-              <th>First Reply</th>
-              <th>Resolution</th>
-              <th>Turnaround</th>
-              <th>SLA Met</th>
-              <th>SLA Breached</th>
-              <th>Performance</th>
+              <SortHeader field="name" sorting={sorting}>Agent</SortHeader>
+              <SortHeader field="assignedTickets" sorting={sorting}>Assigned</SortHeader>
+              <SortHeader field="solvedTickets" sorting={sorting}>Solved</SortHeader>
+              <SortHeader field="resolutionRate" sorting={sorting}>Resolution Rate</SortHeader>
+              <SortHeader field="openTickets" sorting={sorting}>Open</SortHeader>
+              <SortHeader field="pendingTickets" sorting={sorting}>Pending</SortHeader>
+              <SortHeader field="goodSatisfaction" sorting={sorting}>Good</SortHeader>
+              <SortHeader field="badSatisfaction" sorting={sorting}>Bad</SortHeader>
+              <SortHeader field="satisfactionScore" sorting={sorting}>Satisfaction</SortHeader>
+              <SortHeader field="averageFirstReplyMinutes" sorting={sorting}>First Reply</SortHeader>
+              <SortHeader field="averageResolutionHours" sorting={sorting}>Resolution</SortHeader>
+              <SortHeader field="averageTurnaroundHours" sorting={sorting}>Turnaround</SortHeader>
+              <SortHeader field="slaCompliance" sorting={sorting}>SLA Met</SortHeader>
+              <SortHeader field="slaBreached" sorting={sorting}>SLA Breached</SortHeader>
+              <SortHeader field="performanceStatus" sorting={sorting}>Performance</SortHeader>
             </tr>
           </thead>
 
@@ -63,7 +66,7 @@ export default function AgentReportTable({
               </tr>
             ) : null}
 
-            {rows.map((row) => (
+            {sorting.sortedRows.map((row) => (
               <tr key={row.name}>
                 <td className="font-black text-white">
                   {row.name}

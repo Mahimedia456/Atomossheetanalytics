@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-29T15:31:03.394Z",
+  "status": "success",
+  "files": [
+    {
+      "path": "backend/src/services/satisfactionInternalNoteWriteService.js",
+      "existed": true,
+      "before": "aa23f01961b235fe24c740abe39a4062e47396e885b8509da445a987cb6efe9e",
+      "after": "43c13336c1ab7d984b97208e8fbe4b914630ec38462f0e8303e1bc94a0a0c2b9"
+    },
+    {
+      "path": "backend/src/services/satisfactionAgentWriteService.js",
+      "existed": false,
+      "before": null,
+      "after": "463051458348e852c924776b311b93a6fc7643238939f8658ff9f933651b07cc"
+    },
+    {
+      "path": "backend/src/services/satisfactionSheetService.js",
+      "existed": true,
+      "before": "b743215c83fb9b8621ef76a9390b59845e2e711bc2952fa01d42e92a588036cc",
+      "after": "d4bd5889f0a694056a42b16a1048e1f362b7428a49436df064a10a9547bca2bf"
+    },
+    {
+      "path": "backend/src/controllers/satisfactionController.js",
+      "existed": true,
+      "before": "bb98e3492449367d9b049bb57d9c33995d1f049c7e7caac8a2bc61e2137fb464",
+      "after": "8504d37f3536831ace03ec15ba4108d5305fb6589ec71d2dcf21d594821f8dcd"
+    },
+    {
+      "path": "backend/src/routes/satisfactionRoutes.js",
+      "existed": true,
+      "before": "8336838413f25eec0514cec15dc5e090a365229a3fb85efe8ab6b2e7efed9137",
+      "after": "888f997c4b8fde2fbf93a37365e1c2f86451a8b7bd03b90bed6e8e50e0295dd9"
+    },
+    {
+      "path": "backend/src/services/moduleControlsService.js",
+      "existed": true,
+      "before": "8009dac37688a0c3ac1caefc26c5d67e5d03d8aaf251357439b679945e23f9db",
+      "after": "01af3bff076292ab96ef1f4aebfb82a23ad20fbd734334819c1e80cb4f9c1831"
+    },
+    {
+      "path": "frontend/src/services/moduleControlsApi.js",
+      "existed": true,
+      "before": "94b97f55885300c58705b4f78a23b2998fac47ef2edb783340c29f5bf60bb4a5",
+      "after": "f3cfe87d5a454d6a1b69a88b23aaacab86de60ef678bea7c30e724c3f67150ce"
+    },
+    {
+      "path": "frontend/src/pages/private/ModuleControlsPage.jsx",
+      "existed": true,
+      "before": "f8f7b646546762986703eced1722b789964d10819e9237baf7ef36148cb91c4b",
+      "after": "b62fb8e32089fe185bf9ba6eae2163e5a8e803f701eb49e915278b0bf07b76b5"
+    },
+    {
+      "path": "frontend/src/services/chartSettingsCatalog.js",
+      "existed": true,
+      "before": "05d6a78d55f7ad537644f00b0d344d204f5307b7c2e9e4a71ebf77f1b4cbc4b0",
+      "after": "d7debb2ae7a50704165d51a637468b23d2ddcae310cae5f88c46054df2fa018c"
+    },
+    {
+      "path": "frontend/src/services/satisfactionApi.js",
+      "existed": true,
+      "before": "208d0de4ba8700ade5390d3922e6b291473163b68fd6d1b0f5807ddb11e2df9d",
+      "after": "6e2eb50e362b56656180e65c3a423bdf12344e905a18d1933063765c68fc1842"
+    },
+    {
+      "path": "frontend/src/pages/reports/satisfaction/SatisfactionAgentEditor.jsx",
+      "existed": false,
+      "before": null,
+      "after": "7167707a74f6456810212590da0c957e90559a505bd7b5ce3c163aace6751095"
+    },
+    {
+      "path": "frontend/src/pages/reports/satisfaction/SatisfactionPage.jsx",
+      "existed": true,
+      "before": "c70ef168edb2189d544d84f3039a2ba6ec02e055ebae6e36683d2d5344d9239f",
+      "after": "155f3be4aad2ca8d3697db957b2d14b669a0841620dc4d28917099bcce6da6c9"
+    },
+    {
+      "path": "frontend/src/pages/reports/satisfaction/SatisfactionReportTable.jsx",
+      "existed": true,
+      "before": "15638d52ade7117a174c2801c5aa80b46f2156696c50c1a20543cf56d91dd40f",
+      "after": "4201eb2cbe459b9067081e5d512bbb775ec03162ee9cd20c4b04c7018ec76db4"
+    },
+    {
+      "path": "frontend/src/components/ChartCard.jsx",
+      "existed": true,
+      "before": "4fd90dea6128a74d4c2f09daa0594a926362d132873f31497dd62e5a71264067",
+      "after": "318cefb54c33de42cb714b8b5dca6f9a28bc809070b69bee3147083ffb138539"
+    },
+    {
+      "path": "frontend/src/components/SelectedChart.jsx",
+      "existed": true,
+      "before": "3157aab99a40eee4681d4fcf04f223e866798b70fe66267e793bf71c0e9f4a72",
+      "after": "7edd4e8de4a5c51537e222d2dbf9c0bb4ca5611a815b18270e537b975366f67a"
+    }
+  ],
+  "completedAt": "2026-12-29T15:31:16.473Z"
+}

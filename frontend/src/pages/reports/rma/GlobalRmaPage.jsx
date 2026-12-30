@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader } from "../../../components/TableTools";
 import { StockStackValues } from "../../../components/VisibleChartValues.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -517,6 +518,8 @@ function TrendTableCard({
   limit,
   onLimitChange,
 }) {
+  const sorting = useTableSort(rows, { points: item => (item.points || []).reduce((sum, point) => sum + Number(point.value || 0), 0), trend: item => ({ Down: -1, Up: 1 }[item.trend] ?? 0) });
+
   return (
     <section className="dashboard-card min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-900 bg-black px-5 py-4">
@@ -542,30 +545,30 @@ function TrendTableCard({
         <table className="min-w-[700px] w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-zinc-900 bg-zinc-950">
-              <th className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
+              <SortHeader field="name" sorting={sorting} className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
                 {firstColumnLabel}
-              </th>
+              </SortHeader>
 
-              <th className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
+              <SortHeader field="points" sorting={sorting} className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
                 Return month trend
-              </th>
+              </SortHeader>
 
-              <th className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
+              <SortHeader field="last" sorting={sorting} className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
                 Last
-              </th>
+              </SortHeader>
 
-              <th className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
+              <SortHeader field="high" sorting={sorting} className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
                 High
-              </th>
+              </SortHeader>
 
-              <th className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
+              <SortHeader field="trend" sorting={sorting} className="px-4 py-3 text-center text-[11px] font-black uppercase tracking-[0.08em] text-zinc-400">
                 Trend
-              </th>
+              </SortHeader>
             </tr>
           </thead>
 
           <tbody>
-            {rows.map((item, index) => (
+            {sorting.sortedRows.map((item, index) => (
               <tr
                 key={`${item.name}-${index}`}
                 className="border-b border-zinc-900 odd:bg-zinc-950/40"

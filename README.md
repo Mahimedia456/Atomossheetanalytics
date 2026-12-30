@@ -1,99 +1,77 @@
-# Atomos Owner Settings, 3 tabs: Modules, Charts, Values
+# ATOMOS Dashboard | Owner Graph Visibility V1
 
-Release: `ATOMOS_OWNER_SETTINGS_3TABS_V1`
+## Goal
+Add a **fourth tab** to the existing owner-only Settings screen:
 
-## What changes
+- Modules
+- Charts
+- Values
+- **Graph Visibility** (NEW)
 
-- Owner account's header now contains a single **Settings** link instead of separate Module Control and Chart Settings links.
-- `/private/settings` has **Modules**, **Charts**, and **Values** tabs. Only `role=owner` may open them.
-- The owner login opens `/private/settings?tab=modules`.
-- Old `/private/modules` and `/private/charts` URLs redirect to their new tabs; existing controls are reused, not recreated.
-- **Values** provides **Page Default**, **Top 10**, **Top 25**, **Top 50**, and **All Values** for each chart in the existing chart catalog, grouped by dashboard page. Values save to Redis. Only the owner may issue PUT requests.
-- All logged-in users read the active value limits, refreshing on login, browser focus, and every 15 seconds. The Settings menu is hidden for regular Admin/Viewer accounts.
-- When a value override is active, its report's Top dropdown is hidden from normal users; original page behavior is restored with Page Default.
-- For report cards that already have a Top dropdown, the owner setting drives the existing `onLimitChange` state, preserving page chart data and full All values. For cards without their own limiter, Recharts input datasets are sliced in the shared ChartCard wrapper.
-- Also includes the previously requested direct source bindings for Global RMA Status and RMA Type (plus the improved V2 chart selector adapter if V1 is still installed). Horizontal bars display white numerical values.
+In Graph Visibility, the owner can independently turn any currently rendered report chart ON/OFF. OFF removes the complete `ChartCard` from all authenticated dashboards, and from the DOM captured by PDF export. ON restores the chart with its existing chart style, Top limit, report filters and source data. Other users cannot access owner settings or save visibility preferences.
 
-## Project scope
+## Scope and design
 
-**Frontend files changed:**
-- `src/context/ChartSettingsContext.jsx`
-- `src/components/ChartCard.jsx`
-- `src/components/SelectedChart.jsx` (only if V2 chart adapter is not installed)
-- `src/pages/reports/rma/GlobalRmaPage.jsx` (only missing direct bindings)
-- `src/App.jsx`
-- `src/layouts/AppLayout.jsx`
-- `src/pages/auth/LoginPage.jsx`
-- `src/services/moduleControlsApi.js`
+- Uses the **existing** `/private/settings?tab=visibility` page. No additional public navigation entry.
+- Lists currently rendered charts grouped by Tickets, Feature Requests, Global RMA, Rush RMA, Satisfaction, Agent Performance and Social.
+- Includes **Agent Satisfaction Performance** in Satisfaction.
+- A `Date-wise Satisfaction` chart currently exists only inside a JSX comment in GitHub, so it is excluded from the ON/OFF list. The system does not claim it can display a chart that the report source does not render.
+- Uses existing Upstash Redis REST env vars (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` and `KV_REST_API_TOKEN`). No new Vercel environment variable is needed.
+- Redis hash `atomos:private-chart-visibility:v1`. Per-field HSET avoids overwriting unrelated visibility choices during concurrent updates.
+- GET `/api/chart-settings/visibility`: authenticated users can read current visibility for rendering.
+- PUT `/api/chart-settings/visibility`: authenticated private owner **only** can change visibility.
+- Settings automatically refresh on existing 15-second polling and on browser focus. Owner toggles update immediately after a confirmed save.
+- Source data, module switches, chart types, Top 10/25/50/All controls, satisfaction internal notes, agent editor, chart filters, Excel exports, authentication and API keys are untouched.
 
-**Frontend files added:**
-- `src/services/chartValueSettingsApi.js`
-- `src/pages/private/OwnerSettingsPage.jsx`
-- `src/pages/private/ValueSettingsPage.jsx`
+## 1. Install ZIP contents into your Windows project
 
-**Backend files changed:**
-- `src/routes/chartSettingsRoutes.js`
-
-**Backend files added:**
-- `src/services/chartValueSettingsService.js`
-
-The installer does NOT modify the Google Sheet, report backend logic, existing data, .env files, or the existing frontend/dist build output. The chart limits are in a separate Redis hash key: `atomos:private-chart-values:v1`.
-
-## Install
-
-Extract the ZIP in the existing project root, for example `E:\Projects\atomos-zendesk-analytics`.
+Download `ATOMOS_OWNER_GRAPH_VISIBILITY_V1_SAFE.zip`, then in PowerShell 5.1:
 
 ```powershell
-$zip = "$env:USERPROFILE\Downloads\ATOMOS_OWNER_SETTINGS_3TABS_V1_SAFE.zip"
+$zip = "$env:USERPROFILE\Downloads\ATOMOS_OWNER_GRAPH_VISIBILITY_V1_SAFE.zip"
 Expand-Archive -LiteralPath $zip -DestinationPath "E:\Projects\atomos-zendesk-analytics" -Force
 cd E:\Projects\atomos-zendesk-analytics
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\APPLY-OWNER-SETTINGS-3TABS.ps1
+.\APPLY-GRAPH-VISIBILITY.ps1
 ```
 
-This must print `ATOMOS_OWNER_SETTINGS_3TABS_BUILD_PASS` after verification.
+Expected successful output:
 
-If the frontend packages are not installed, run `npm install` in the `frontend` folder first. The installer intentionally does not force upgrade any dependencies.
+```text
+ATOMOS_GRAPH_VISIBILITY_BUILD_PASS
+```
 
-## Push (only after PASS)
+The installer stages changes, backs up exact originals including checksums, applies 7 verified files, runs `node --check` on backend files and executes the real frontend Vite production build (requires frontend `node_modules/vite`). If any stage fails, automatically restores the original source. It uses a space-free **relative** Vite output path so the earlier Windows `--outDir` quoting failure does not recur. `frontend/dist` is not overwritten by this validation.
+
+## 2. Commit only the intended source files
 
 ```powershell
-cd E:\Projects\atomos-zendesk-analytics
-git add backend/src/routes/chartSettingsRoutes.js backend/src/services/chartValueSettingsService.js frontend/src
-# Check the staged list before committing:
-git diff --cached --stat
-git commit -m "feat: owner-only unified settings with persisted chart value limits"
+git add backend/src/services/chartVisibilityService.js backend/src/routes/chartSettingsRoutes.js frontend/src/services/chartVisibilityApi.js frontend/src/context/ChartSettingsContext.jsx frontend/src/components/ChartCard.jsx frontend/src/pages/private/ChartVisibilityPage.jsx frontend/src/pages/private/OwnerSettingsPage.jsx
+git commit -m "feat: private owner chart visibility controls"
 git push origin main
 ```
 
-Vercel should rebuild both existing backend (`atomos-reporting`) and frontend (`atomosreporting`) projects from the pushed commit. Verify both are READY.
+When Vercel has deployed both frontend and backend, sign in as the owner and open:
 
-## Live checks
+`https://reportatomos.mahimediasolutions.com/private/settings?tab=visibility`
 
-1. Owner logs into `https://reportatomos.mahimediasolutions.com`, sees **Settings** in the header, opens `https://reportatomos.mahimediasolutions.com/private/settings`.
-2. **Modules** tab can toggle Agent Performance, Satisfaction, etc. (the existing Redis-backed implementation).
-3. **Charts** tab can switch the Global RMA Status and Type between Horizontal, Vertical, Pie, etc.
-4. **Values** tab: set Global RMA `RMA by Status` to Top 25, then `All Values`. Confirm report shows the selected number of bars, without a public dropdown. Change to Page Default to restore the report's normal dropdown.
-5. Check another chart on a second report page. Refresh both browser sessions to verify persistence.
-6. Admin/Viewer users see the chart result but **no Settings** header item; entering `/private/settings` is blocked by the owner-only page.
-7. `GET /api/chart-settings/values` is authenticated. `PUT /api/chart-settings/values` requires owner role via existing `requirePrivateOwner` middleware.
+Turn OFF one visible chart in Satisfaction or Global RMA, refresh the corresponding report (the card should be absent), then turn it ON again (the same chart should return). Check a Viewer or Admin account to verify the visibility choice applies without granting settings access. Export PDF after hiding a chart to confirm it is absent.
 
-Upstash is already connected on your Vercel backend, so no new environment variables should be needed.
-
-## Rollback
+## 3. Manual rollback
 
 ```powershell
-cd E:\Projects\atomos-zendesk-analytics
-.\ROLLBACK-OWNER-SETTINGS-3TABS.ps1
+.\ROLLBACK-GRAPH-VISIBILITY.ps1
 ```
 
-The latest successful backup is selected by default. If files were manually edited after apply, the rollback refuses to overwrite them unless `-Force` is explicitly provided, so back up those edits first. The original versions of all affected files are saved under `ATOMOS-OWNER-SETTINGS-BACKUPS/<timestamp-id>` with SHA256 hashes. On an apply/build failure, the installer automatically restores the original files, including removing files which did not previously exist.
+The rollback refuses to erase any source file modified since the patch was installed. Backups are stored in `ATOMOS-GRAPH-VISIBILITY-BACKUPS/` and are **not** meant to be staged in Git. Automatic rollback on installer failure is enabled.
 
-## Validation disclosure
+## Verification and limitations
 
-- Node backend syntax and TS-based JSX parsing: PASSED in an isolated project fixture.
-- Redis mock persistence tests for Top 10 / 25 / 50 / All, resets and atomic HSET: PASSED.
-- Reapply and rollback (including newly created files): PASSED.
-- Full project Vite production build on user's Windows installation, authenticated browser test, and live production deployment are **not yet verified** and must be checked when applying/pushing.
+- Latest GitHub main code checked for 18 unique insertion anchors across 4 existing files.
+- Isolated patch apply, repeat run, rollback and forced-build-failure rollback PASS.
+- JSX/JS parser checks PASS.
+- Redis HGETALL/HSET semantics and missing-storage safeguard tested with a mock client.
+- Production Upstash environment variable names verified as present in Vercel backend.
+- Full Vite build on your Windows machine, authenticated production browser behavior, and live Redis HSET are **not yet tested**. The installer verifies the Windows build before you push.
 
-Never commit backup directories, local secrets, `.env`, Redis token, or generated `dist` accidentally. `.gitignore`/staging should exclude them.
+No service account key, tokens, passwords or secret environment values are included in this ZIP.

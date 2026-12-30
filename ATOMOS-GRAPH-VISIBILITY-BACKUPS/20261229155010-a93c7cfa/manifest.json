@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "status": "success",
+  "createdAt": "2026-12-29T15:50:10.117Z",
+  "paths": [
+    {
+      "path": "backend/src/services/chartVisibilityService.js",
+      "existed": false,
+      "before": null,
+      "after": "90022c62aa5fd134f62c8c33827a783b79640275b5833b61b98a0ca82572e394"
+    },
+    {
+      "path": "backend/src/routes/chartSettingsRoutes.js",
+      "existed": true,
+      "before": "d18e60ed1ef8daf848918f4705e6273f014b211a3b641ea3c4e4c2c683b56490",
+      "after": "b22e44076b023a12f258a64127f2b54c46ede100811c6d7d51c31dad50999669"
+    },
+    {
+      "path": "frontend/src/services/chartVisibilityApi.js",
+      "existed": false,
+      "before": null,
+      "after": "db53be7761529d3ea65fb745670fa3e05d779f35e3a9322e3b83028dcfcef42e"
+    },
+    {
+      "path": "frontend/src/context/ChartSettingsContext.jsx",
+      "existed": true,
+      "before": "9022410dceda55c18da2dd79ce1daba26f320a7801d2d087f0060f86d1229600",
+      "after": "ad02dfb627f2d7c7a6e59128891ad76fc27b1b83ccc7ffb3fc5345b7cfe2c7c0"
+    },
+    {
+      "path": "frontend/src/components/ChartCard.jsx",
+      "existed": true,
+      "before": "318cefb54c33de42cb714b8b5dca6f9a28bc809070b69bee3147083ffb138539",
+      "after": "8481c186f3732f68e79e8ea10bbceccd8ae591fd4854f3da515944cdef58b375"
+    },
+    {
+      "path": "frontend/src/pages/private/ChartVisibilityPage.jsx",
+      "existed": false,
+      "before": null,
+      "after": "993f13fc212eb5a33cbb4f120bfe4a364f4baceef8eeed2ceb9821d34c33820f"
+    },
+    {
+      "path": "frontend/src/pages/private/OwnerSettingsPage.jsx",
+      "existed": true,
+      "before": "96903e24c28883af1e810c61b20e96eaaaf6b8ef409d57143631ef39a3f487c5",
+      "after": "02e9bad1bb8ddb7679cdb7e1e5f8fd0e36c19f615ffef182031b06434a0f84f3"
+    }
+  ],
+  "completedAt": "2026-12-29T15:50:21.463Z"
+}

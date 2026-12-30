@@ -1,4 +1,7 @@
+import { useTableSort, SortHeader, TicketLink, isTicketColumn } from "./TableTools";
 export default function DataTable({ rows = [], columns = [] }) {
+  const sorting = useTableSort(rows, {});
+
   return (
     <div className="dashboard-card overflow-hidden">
       <div className="border-b border-zinc-800 p-5">
@@ -13,17 +16,17 @@ export default function DataTable({ rows = [], columns = [] }) {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.key}>{column.label}</th>
+                <SortHeader field={column.key} sorting={sorting} key={column.key}>{column.label}</SortHeader>
               ))}
             </tr>
           </thead>
 
           <tbody>
             {rows.length ? (
-              rows.map((row, index) => (
+              sorting.sortedRows.map((row, index) => (
                 <tr key={`${row.ticketId}-${index}`}>
                   {columns.map((column) => (
-                    <td key={column.key}>{row[column.key] || "-"}</td>
+                    <td key={column.key}>{isTicketColumn(column) ? <TicketLink value={row[column.key]} /> : (row[column.key] ?? "-")}</td>
                   ))}
                 </tr>
               ))

@@ -1,0 +1,37 @@
+  const [noteRow, setNoteRow] = useState(null);
+  const [savedNotes, setSavedNotes] = useState({});
+  const [refreshingNotes, setRefreshingNotes] = useState(false);
+  const [noteFeedback, setNoteFeedback] = useState("");
+  const [noteError, setNoteError] = useState("");
+
+  function displayedNote(row) {
+    const key = `${row.sheetRowNumber}:${getTicketId(row)}`;
+    return Object.prototype.hasOwnProperty.call(savedNotes, key)
+      ? savedNotes[key]
+      : String(row.internalNote ?? "");
+  }
+
+  async function refreshInternalNotes() {
+    if (!onRefreshFromSheet || refreshingNotes) return;
+    setRefreshingNotes(true);
+    setNoteError("");
+    setNoteFeedback("");
+    try {
+      await onRefreshFromSheet();
+      setSavedNotes({});
+      setNoteFeedback("Satisfaction notes refreshed from Google Sheet.");
+    } catch (error) {
+      setNoteError(error?.response?.data?.message || error?.message || "Unable to refresh Internal Notes.");
+    } finally {
+      setRefreshingNotes(false);
+    }
+  }
+
+  function onInternalNoteSaved(value) {
+    if (!noteRow) return;
+    const key = `${noteRow.sheetRowNumber}:${getTicketId(noteRow)}`;
+    setSavedNotes((prev) => ({ ...prev, [key]: String(value ?? "") }));
+    setNoteFeedback(`Internal Note saved to Google Sheet for ticket ${getTicketId(noteRow)}.`);
+    setNoteRow(null);
+  }
+

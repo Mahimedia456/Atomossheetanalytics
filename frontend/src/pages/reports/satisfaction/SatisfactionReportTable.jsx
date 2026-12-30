@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader, TicketLink } from "../../../components/TableTools";
 import { useEffect, useMemo, useState } from "react";
 import SatisfactionAgentEditor from "./SatisfactionAgentEditor";
 
@@ -19,6 +20,8 @@ import {
   analyzeSatisfactionResponse,
 } from "../../../services/aiSatisfactionApi";
 import SatisfactionInternalNoteEditor from "./SatisfactionInternalNoteEditor";
+
+const SHOW_VIEW_SUMMARY = false;
 
 function cleanText(value) {
   return String(value ?? "").trim();
@@ -743,6 +746,8 @@ export default function SatisfactionReportTable({
       ratingFilter,
     ]);
 
+  const sorting = useTableSort(visibleRows, { ticketId: getTicketId, date: getDate, rating: row => row.normalizedRating, comment: getComment, internalNote: displayedNote, agent: displayedAgent, category: getCategory, summary: row => Boolean(getComment(row)) ? 1 : 0 });
+
   return (
     <>
       <section className="dashboard-card min-w-0 max-w-full overflow-hidden p-0">
@@ -762,7 +767,7 @@ export default function SatisfactionReportTable({
                 {visibleRows.length}{" "}
                 from{" "}
                 {normalizedRows.length}{" "}
-                satisfaction records. Latest responses are shown first.
+                satisfaction records. Default order: latest responses first.
               </p>
             </div>
 
@@ -871,38 +876,38 @@ export default function SatisfactionReportTable({
               <col className="w-[23%]" />
               <col className="w-[13%]" />
               <col className="w-[7%]" />
-              <col className="w-[9%]" />
+              {SHOW_VIEW_SUMMARY && <col className="w-[9%]" />}
             </colgroup>
             <thead>
               <tr>
-                <th className="whitespace-nowrap px-2.5">
+                <SortHeader field="ticketId" sorting={sorting} className="whitespace-nowrap px-2.5">
                   Ticket ID
-                </th>
+                </SortHeader>
 
-                <th className="whitespace-nowrap px-2.5">
+                <SortHeader field="date" sorting={sorting} className="whitespace-nowrap px-2.5">
                   Date
-                </th>
+                </SortHeader>
 
-                <th className="whitespace-nowrap px-2.5">
+                <SortHeader field="rating" sorting={sorting} className="whitespace-nowrap px-2.5">
                   Rating
-                </th>
+                </SortHeader>
 
-                <th className="px-2.5">
+                <SortHeader field="comment" sorting={sorting} className="px-2.5">
                   Comments
-                </th>
+                </SortHeader>
 
-                <th className="px-2.5">
+                <SortHeader field="internalNote" sorting={sorting} className="px-2.5">
                   Internal Note
-                </th>
+                </SortHeader>
 
-                <th className="whitespace-nowrap px-2.5">Agent</th>
-                <th className="whitespace-nowrap px-2.5">
+                <SortHeader field="agent" sorting={sorting} className="whitespace-nowrap px-2.5">Agent</SortHeader>
+                <SortHeader field="category" sorting={sorting} className="whitespace-nowrap px-2.5">
                   Category
-                </th>
+                </SortHeader>
 
-                <th className="whitespace-nowrap px-2.5">
+                {SHOW_VIEW_SUMMARY && (<SortHeader field="summary" sorting={sorting} className="whitespace-nowrap px-2.5">
                   View Summary
-                </th>
+                </SortHeader>)}
               </tr>
             </thead>
 
@@ -910,7 +915,7 @@ export default function SatisfactionReportTable({
               {!visibleRows.length ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={SHOW_VIEW_SUMMARY ? 8 : 7}
                     className="py-12 text-center"
                   >
                     No matching satisfaction records found.
@@ -918,7 +923,7 @@ export default function SatisfactionReportTable({
                 </tr>
               ) : null}
 
-              {visibleRows.map(
+              {sorting.sortedRows.map(
                 (
                   row,
                   index,
@@ -939,7 +944,7 @@ export default function SatisfactionReportTable({
                       }`}
                     >
                       <td className="whitespace-nowrap px-2.5 font-black text-white">
-                        {getTicketId(row)}
+                        <TicketLink value={getTicketId(row)} />
                       </td>
 
                       <td className="px-2.5 whitespace-nowrap font-bold text-zinc-300">
@@ -1044,7 +1049,7 @@ export default function SatisfactionReportTable({
                         ) || "-"}
                       </td>
 
-                      <td className="px-2.5 text-center">
+                      {SHOW_VIEW_SUMMARY && (<td className="px-2.5 text-center">
                         <button
                           type="button"
                           onClick={() =>
@@ -1063,7 +1068,7 @@ export default function SatisfactionReportTable({
 
                           View Summary
                         </button>
-                      </td>
+                      </td>)}
                     </tr>
                   );
                 },
@@ -1073,7 +1078,7 @@ export default function SatisfactionReportTable({
         </div>
       </section>
 
-      {selectedRow ? (
+      {SHOW_VIEW_SUMMARY && selectedRow ? (
         <AiAnalysisModal
           row={selectedRow}
           onClose={() =>

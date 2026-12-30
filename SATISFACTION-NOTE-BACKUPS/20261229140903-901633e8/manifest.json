@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-29T14:09:03.361Z",
+  "status": "automatically_rolled_back",
+  "entries": [
+    {
+      "path": "backend/src/services/satisfactionSheetService.js",
+      "exists": true,
+      "beforeSha256": "1fd34dbee43e8452f41d46be8e0e28acfdc51fdee07c3b3f94f44e38d8f0b0aa",
+      "afterSha256": "b743215c83fb9b8621ef76a9390b59845e2e711bc2952fa01d42e92a588036cc"
+    },
+    {
+      "path": "backend/src/controllers/satisfactionController.js",
+      "exists": true,
+      "beforeSha256": "713f79046d678d57dfc34b7bb17d6ba5be9c81fcf33f929b23996ef5a9da5725",
+      "afterSha256": "bb98e3492449367d9b049bb57d9c33995d1f049c7e7caac8a2bc61e2137fb464"
+    },
+    {
+      "path": "backend/src/routes/satisfactionRoutes.js",
+      "exists": true,
+      "beforeSha256": "2d48b1e9b32219b946a3640650fc44f0cb5ee1c8bb67f32aa8322454935dbef6",
+      "afterSha256": "8336838413f25eec0514cec15dc5e090a365229a3fb85efe8ab6b2e7efed9137"
+    },
+    {
+      "path": "backend/src/services/satisfactionInternalNoteWriteService.js",
+      "exists": false,
+      "beforeSha256": null,
+      "afterSha256": "aa23f01961b235fe24c740abe39a4062e47396e885b8509da445a987cb6efe9e"
+    },
+    {
+      "path": "frontend/src/pages/reports/satisfaction/SatisfactionReportTable.jsx",
+      "exists": true,
+      "beforeSha256": "ceed2da8447c56058e21846a75eaae444063a376b531398b605bdd77c637506f",
+      "afterSha256": "78bb4782f04b04b9acea9dbda5dd83afff9424e9c3a94af56bde0a9c45055440"
+    },
+    {
+      "path": "frontend/src/pages/reports/satisfaction/SatisfactionPage.jsx",
+      "exists": true,
+      "beforeSha256": "7d1bc2fd15da6c36d0d511851712c3eed9e145ea1fb3be50b6495c6780affc95",
+      "afterSha256": "c70ef168edb2189d544d84f3039a2ba6ec02e055ebae6e36683d2d5344d9239f"
+    },
+    {
+      "path": "frontend/src/services/satisfactionApi.js",
+      "exists": true,
+      "beforeSha256": "9de572143475d4c7d5a6b44db0f54f43e7682b1812508460ed50174a12ca7da4",
+      "afterSha256": "208d0de4ba8700ade5390d3922e6b291473163b68fd6d1b0f5807ddb11e2df9d"
+    }
+  ],
+  "failure": "cmd.exe failed with exit code 1"
+}

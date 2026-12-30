@@ -1,3 +1,4 @@
+import { useTableSort, SortHeader, TicketLink, isTicketColumn } from "../../../components/TableTools";
 import { Line } from "../../../components/VisibleChartValues.jsx";
 import {
   useEffect, useMemo, useState, } from "react";
@@ -210,6 +211,8 @@ function DarkTooltip({
 function RmaTable({
   rows,
 }) {
+  const sorting = useTableSort(rows, {});
+
   return (
     <section className="dashboard-card overflow-hidden">
       <div className="border-b border-zinc-800 p-5">
@@ -234,7 +237,7 @@ function RmaTable({
             <tr>
               {columns.map(
                 (column) => (
-                  <th
+                  <SortHeader field={column.key} sorting={sorting}
                     key={
                       column.key
                     }
@@ -242,7 +245,7 @@ function RmaTable({
                     {
                       column.label
                     }
-                  </th>
+                  </SortHeader>
                 ),
               )}
             </tr>
@@ -263,7 +266,7 @@ function RmaTable({
               </tr>
             ) : null}
 
-            {rows.map(
+            {sorting.sortedRows.map(
               (
                 row,
                 index,
@@ -280,11 +283,7 @@ function RmaTable({
                           column.key
                         }
                       >
-                        {row[
-                          column
-                            .key
-                        ] ??
-                          "-"}
+                        {isTicketColumn(column) ? <TicketLink value={row[column.key]} /> : (row[column.key] ?? "-")}
                       </td>
                     ),
                   )}
